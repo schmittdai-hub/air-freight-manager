@@ -735,6 +735,78 @@ body::after{width:700px;height:560px;right:-180px;bottom:-200px;border-radius:40
 #screen-dash .rev-main-card{border-radius:var(--r-lg)!important;background:linear-gradient(140deg,#A3AFFF 0%,#B9A2FB 55%,#F2BCD6 115%)!important;box-shadow:0 12px 28px rgba(130,110,230,.18)!important;}
 #screen-dash .rev-main-card.profit{background:linear-gradient(140deg,#7ADDBB 0%,#7FCBEB 100%)!important;box-shadow:0 12px 28px rgba(80,180,170,.16)!important;}
 @media (max-width:1023px){.app-nav{border-radius:0 0 26px 26px;}}
+/* ═══ Dashboard v2 — Today ═══ */
+#screen-dash{max-width:1180px;padding:24px 24px 24px 12px!important;}
+@media (max-width:1023px){#screen-dash{padding:16px!important;}}
+.dx-todo-meta b,.dx-ev-n{font-family:var(--font)!important;}
+.dx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:4px 0 18px;flex-wrap:wrap;}
+.dx-hello{font-size:30px;font-weight:700;letter-spacing:-.025em;color:var(--text);}
+.dx-date{font-size:14px;color:var(--text-muted);margin-top:2px;}
+.dx-clock{text-align:right;}
+.dx-ny{font-size:13px;color:var(--text-muted);} .dx-ny b{color:var(--text);font-size:15px;margin-left:4px;}
+.dx-pick{display:inline-block;margin-top:6px;font-size:12px;font-weight:500;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid var(--glass-border);color:var(--text-muted);}
+.dx-pick.urgent{background:#FEF4E4;color:#8A4B06;border-color:#F3D19A;}
+.dx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+.dx-stat{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:22px;background:var(--glass);border:1px solid var(--glass-border);box-shadow:var(--shadow-sm);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);cursor:default;}
+.dx-stat b{display:block;font-size:24px;font-weight:700;line-height:1.1;color:var(--text);}
+.dx-stat small{font-size:12px;color:var(--text-muted);}
+.dx-stat-ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:17px;color:#fff;flex:0 0 auto;box-shadow:0 6px 14px rgba(110,100,220,.18);}
+.dx-stat-ico.g1{background:linear-gradient(135deg,#A3AFFF,#B9A2FB);} .dx-stat-ico.g2{background:linear-gradient(135deg,#C9B2FF,#E7B3F0);}
+.dx-stat-ico.g3{background:linear-gradient(135deg,#FFD2B5,#F9B9D3);} .dx-stat-ico.g4{background:linear-gradient(135deg,#9EE6CB,#9AD4F0);}
+.dx-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start;}
+.dx-side{display:flex;flex-direction:column;gap:16px;}
+.dx-card{padding:18px 20px;border-radius:var(--r-lg);background:var(--glass);border:1px solid var(--glass-border);box-shadow:var(--shadow-sm);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);}
+.dx-card-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.dx-card-h h2{font-size:17px;font-weight:600;margin:0;color:var(--text);letter-spacing:-.01em;}
+.dx-card-h small,.dx-prog{font-size:12px;color:var(--text-hint);}
+.dx-bar{height:6px;border-radius:6px;background:rgba(230,228,242,.9);overflow:hidden;margin-bottom:6px;}
+.dx-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#A3AFFF,#B9A2FB);transition:width .3s;}
+.dx-group{margin-top:14px;}
+.dx-group-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;}
+.dx-group-h span{font-size:13px;font-weight:600;color:var(--text-muted);}
+.dx-group-h small{font-size:11px;color:var(--text-hint);}
+.dx-todo{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:6px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);cursor:pointer;min-height:56px;transition:background .15s;}
+.dx-todo:hover{background:#fff;}
+.dx-tick{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--border-strong);background:#fff;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0;}
+.dx-todo.is-done .dx-tick{background:linear-gradient(135deg,#7ADDBB,#7FCBEB);border-color:transparent;}
+.dx-todo.is-done .dx-todo-action{color:var(--text-hint);text-decoration:line-through;}
+.dx-todo.is-done{opacity:.7;}
+.dx-ico{font-size:18px;flex:0 0 auto;}
+.dx-todo-main{flex:1;min-width:0;}
+.dx-todo-action{font-size:15px;font-weight:600;color:var(--text);}
+.dx-todo-meta{font-size:12.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+.dx-todo-meta b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
+.dx-todo-meta span{color:var(--text-hint);}
+.dx-mode{flex:0 0 auto;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;}
+.dx-mode.exp{background:var(--accent-light);color:var(--accent);} .dx-mode.imp{background:var(--imp-light);color:var(--imp);}
+.dx-empty{padding:28px;text-align:center;color:var(--text-muted);font-size:15px;}
+.dx-week{display:flex;flex-direction:column;gap:8px;}
+.dx-day{padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.5);}
+.dx-day.today{background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(164,175,255,.5) inset;}
+.dx-day-h{display:flex;justify-content:space-between;font-size:12px;color:var(--text-hint);margin-bottom:4px;} .dx-day-h b{color:var(--text);font-weight:600;}
+.dx-ev{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:4px 0;cursor:pointer;}
+.dx-ev-t{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;flex:0 0 auto;}
+.dx-ev.etd .dx-ev-t{background:var(--accent-light);color:var(--accent);} .dx-ev.eta .dx-ev-t{background:var(--imp-light);color:var(--imp);} .dx-ev.lfd .dx-ev-t{background:#FEF4E4;color:#8A4B06;}
+.dx-ev-n{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;}
+.dx-ev-c{color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dx-ev-none{font-size:12px;color:#C3C0D3;}
+.dx-money{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.dx-money small{display:block;font-size:11px;color:var(--text-hint);} .dx-money b{font-size:19px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;}
+.dx-bars{display:flex;align-items:flex-end;gap:10px;height:84px;padding:0 2px;}
+.dx-bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.dx-b{width:100%;max-width:30px;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#D7DCFF,#C3B7FB);}
+.dx-b.now{background:linear-gradient(180deg,#A3AFFF,#B9A2FB);}
+.dx-bcol span{font-size:10.5px;color:var(--text-hint);}
+.dx-foot{font-size:11px;color:var(--text-hint);margin-top:8px;}
+.dx-cl{font-size:12.5px;color:var(--text-muted);padding:6px 0;border-bottom:1px solid rgba(230,228,239,.7);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dx-cl b{color:var(--claude);} .dx-cl span{color:var(--text);}
+@media (max-width:1023px){
+  .dx-grid{grid-template-columns:1fr;}
+  .dx-stats{grid-template-columns:repeat(2,1fr);}
+  .dx-side{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .dx-claude{grid-column:1/-1;}
+}
+@media (max-width:700px){.dx-side{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -792,6 +864,9 @@ body::after{width:700px;height:560px;right:-180px;bottom:-200px;border-radius:40
 </div>
 
 <div class="screen" id="screen-dash" style="display:none">
+  <div id="dx-root"></div>
+  <div id="dash-legacy" style="display:none">
+
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
     <div style="font-size:22px;font-weight:600;letter-spacing:-.02em;">Dashboard</div>
     <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-hint)" id="dash-updated"></div>
@@ -824,6 +899,7 @@ body::after{width:700px;height:560px;right:-180px;bottom:-200px;border-radius:40
   </div>
 </div>
 
+</div>
 <div class="screen active" id="screen-list" style="display:block">
   <div id="migrate-banner" class="migrate-banner" style="display:none">
     <span class="migrate-banner-text">⚠️ <strong>Local data found!</strong> You have processes saved in this browser that haven't been migrated to the cloud yet.</span>
@@ -3052,6 +3128,156 @@ async function quickDone(id, ev){
   await saveProcessCloud(p); saveLocal(); renderTable();
 }
 
+// ============================================
+// DASHBOARD v2 — "Today" (Onda 5): to-do diário + alertas por MAWB/referência
+// ============================================
+function renderDashboard(){
+  const root = document.getElementById('dx-root'); if(!root) return;
+  const data = Array.isArray(processes) ? processes : [];
+  const now = new Date(); const today = new Date(now); today.setHours(0,0,0,0);
+  const pd = s => { if(!s) return null; s=String(s).trim(); let d;
+    if(/^\d{1,2}\/\d{1,2}\/\d{4}/.test(s)){ const [m,dd,y]=s.split(/[\/ ]/); d=new Date(+y,+m-1,+dd); }
+    else d=new Date(s); if(isNaN(d)) return null; d.setHours(0,0,0,0); return d; };
+  const dd = s => { const d=pd(s); return d ? Math.round((d-today)/864e5) : null; };
+  const keysOf = p => p.mode==='exp' ? EXP_CHK_KEYS : IMP_CHK_KEYS;
+  const done = (p,k) => { const i=keysOf(p).indexOf(k); const c=(p.checklist||{})['chk_'+i]; return !!(c && (c.done||c.checked)); };
+  const chkDate = (p,k) => { const i=keysOf(p).indexOf(k); const c=(p.checklist||{})['chk_'+i]; return c && c.date; };
+  const st = p => String(p.status||'').toUpperCase();
+  const title = p => p.mawb ? p.mawb : (p.reference ? 'Ref '+p.reference : (p.fileNumber ? 'File '+p.fileNumber : 'No MAWB yet'));
+  const client = p => p.mode==='exp' ? (p.shipper||p.consignee||'') : (p.consignee||p.shipper||'');
+  const route = p => (p.origin||'?')+' → '+(p.dest||'?');
+  const rel = n => n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n<0?Math.abs(n)+'d ago':'in '+n+'d';
+  const esc = escapeHtml;
+
+  const open = data.filter(p => isOpenProcess(p));
+  const active = open.filter(p => ['NEW','IN PROCESS','MISC',''].includes(st(p)));
+  const onHold = open.filter(p => st(p)==='ON HOLD');
+  const quotes = open.filter(p => st(p)==='QUOTE');
+
+  // ── To-do do dia ──
+  const items = []; const used = new Set();
+  const add = (p, group, pri, icon, action, note) => { items.push({p, group, pri, icon, action, note, key:p.id+'|'+action}); used.add(p.id); };
+  const FLOWN=/\b(dep|departed|flown|arr|arrived|rcf|nfd|awd|dlv|delivered)\b/i, ARRIVED=/\b(arr|arrived|rcf|nfd|awd|dlv|delivered)\b/i;
+  active.forEach(p => {
+    const a = String(p.awbStatus||'');
+    if(p.mode==='imp'){
+      const eta=dd(p.eta), lfd=dd(p.lastFreeDay);
+      if(done(p,'cargo_arrival') && !done(p,'recovery_sched')) add(p,'pickup',1,'🚚','Schedule recovery / pick-up', lfd!==null?'LFD '+rel(lfd):'Cargo arrived');
+      if(lfd!==null && lfd<=1 && !done(p,'cargo_on_hand') && !done(p,'cargo_del_conf')) add(p,'deadline',lfd<0?0:1,'⏰', lfd<0?'Last Free Day passed — storage running':'Last Free Day '+rel(lfd), p.cfs||'');
+      if(eta!==null && eta<=1 && eta>=0 && !done(p,'cargo_arrival')) add(p,'deadline',2,'🛬','Confirm arrival (ETA '+rel(eta)+')', p.airline||'');
+      if(eta!==null && eta<0 && !done(p,'cargo_arrival') && !ARRIVED.test(a)) add(p,'airline',1,'✈️','Arrival not confirmed — ETA '+rel(eta), a||'Check airline');
+      if((done(p,'pod_sent')||done(p,'cargo_del_conf')) && !done(p,'dn_sent')) add(p,'billing',3,'💵','Send DN to agent', 'Delivered');
+    } else {
+      const etd=dd(p.departure), cut=dd(p.cutoff);
+      if(done(p,'airline_book') && !done(p,'pickup_sched')) add(p,'pickup',2,'🚚','Schedule pick-up', etd!==null?'ETD '+rel(etd):'Booking confirmed');
+      if(cut===0) add(p,'deadline',1,'⏰','Cut-off today', p.airline||'');
+      if(etd!==null && etd>=0 && etd<=1 && !done(p,'drop_inst')) add(p,'deadline',1,'📝','Send drop instructions (ETD '+rel(etd)+')', p.trucker||'');
+      else if(etd!==null && etd>=0 && etd<=1 && done(p,'drop_inst') && !done(p,'drop_reminder')) add(p,'deadline',2,'🔔','Drop reminder (ETD '+rel(etd)+')', p.trucker||'');
+      if(/offload|ofld|partial|split|\bdis\b/i.test(a)) add(p,'airline',0,'⚠️','Airline: '+a, 'Check with airline');
+      else if(done(p,'drop_inst') && etd!==null && etd<=-1 && !FLOWN.test(a) && !done(p,'departure_date')) add(p,'airline',1,'✈️','Departure not confirmed — ETD '+rel(etd), a||'Check airline');
+      if(done(p,'departure_date') && !done(p,'dn_sent')) add(p,'billing',3,'💵','Send DN to agent', 'Flown');
+    }
+  });
+  // próximo passo dos demais
+  active.filter(p => !used.has(p.id)).forEach(p => {
+    const t = nextTask(p); if(t.done) return;
+    const last = pd(p.updatedAt||p.createdAt); const idle = last ? Math.round((today-last)/864e5) : 0;
+    items.push({p, group:'next', pri: idle>=10?4:5, icon: idle>=10?'⏳':'➡️', action: t.name, note: idle>=10 ? 'No update for '+idle+' days' : 'Next step', key:p.id+'|'+t.name});
+  });
+  items.sort((a,b) => a.pri-b.pri || (a.p.mode==='imp'?-1:1) - (b.p.mode==='imp'?-1:1));
+
+  // ticks locais do dia
+  const dayKey = 'afm-todo-'+today.toISOString().slice(0,10);
+  let ticks = {}; try{ ticks = JSON.parse(localStorage.getItem(dayKey)||'{}'); }catch(_){}
+  window.dxToggle = (k, ev) => { ev.stopPropagation(); ticks[k]=!ticks[k]; try{ localStorage.setItem(dayKey, JSON.stringify(ticks)); }catch(_){} renderDashboard(); };
+
+  const GROUPS = [
+    ['pickup','Pick-ups','Request by 1 PM ET for same-day · imports first'],
+    ['deadline','Deadlines'],
+    ['airline','Airline status'],
+    ['billing','Billing'],
+    ['next','Keep moving'],
+  ];
+  const doneCount = items.filter(i => ticks[i.key]).length;
+  const row = i => `<div class="dx-todo${ticks[i.key]?' is-done':''}" onclick="editProcess('${i.p.id}')">
+      <button class="dx-tick" aria-label="Mark as done for today" onclick="dxToggle('${esc(i.key).replace(/'/g,'&#39;')}',event)">${ticks[i.key]?'✓':''}</button>
+      <span class="dx-ico" aria-hidden="true">${i.icon}</span>
+      <div class="dx-todo-main"><div class="dx-todo-action">${esc(i.action)}</div>
+        <div class="dx-todo-meta"><b>${esc(title(i.p))}</b> · ${esc(client(i.p)||'—')} · ${esc(route(i.p))}${i.note?` · <span>${esc(i.note)}</span>`:''}</div></div>
+      <span class="dx-mode ${i.p.mode}">${i.p.mode==='exp'?'EXP':'IMP'}</span></div>`;
+  const todoHtml = items.length ? GROUPS.map(([g,label,hint]) => {
+      const list = items.filter(i => i.group===g); if(!list.length) return '';
+      return `<div class="dx-group"><div class="dx-group-h"><span>${label}</span><small>${hint||list.length}</small></div>${list.map(row).join('')}</div>`;
+    }).join('') : `<div class="dx-empty">🎉 Nothing pending for today.</div>`;
+
+  // ── Esta semana ──
+  const days = [...Array(7)].map((_,i) => { const d=new Date(today); d.setDate(d.getDate()+i); return d; });
+  const ev = [];
+  open.forEach(p => {
+    if(p.mode==='exp' && p.departure && !done(p,'departure_date')) ev.push({d:dd(p.departure), t:'ETD', p});
+    if(p.mode==='imp' && p.eta && !done(p,'cargo_arrival')) ev.push({d:dd(p.eta), t:'ETA', p});
+    if(p.mode==='imp' && p.lastFreeDay && !done(p,'cargo_del_conf')) ev.push({d:dd(p.lastFreeDay), t:'LFD', p});
+  });
+  const weekHtml = days.map((d,i) => {
+    const list = ev.filter(e => e.d===i);
+    const lbl = i===0?'Today':i===1?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'short'});
+    return `<div class="dx-day${i===0?' today':''}"><div class="dx-day-h"><b>${lbl}</b><span>${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
+      ${list.length ? list.map(e => `<div class="dx-ev ${e.t.toLowerCase()}" onclick="editProcess('${e.p.id}')"><span class="dx-ev-t">${e.t}</span><span class="dx-ev-n">${esc(title(e.p))}</span><span class="dx-ev-c">${esc(client(e.p))}</span></div>`).join('') : '<div class="dx-ev-none">—</div>'}</div>`;
+  }).join('');
+
+  // ── Números ──
+  const cm = today.getMonth(), cy = today.getFullYear();
+  let rev=0, prof=0; const months=[...Array(6)].map((_,i)=>{const d=new Date(cy,cm-5+i,1);return {y:d.getFullYear(),m:d.getMonth(),p:0,n:d.toLocaleDateString('en-US',{month:'short'})};});
+  data.forEach(p => { const d = pd(chkDate(p,'dn_sent')); if(!d) return;
+    const r = parseUSD(p.revenue)||0, pr = parseUSD(p.profit)||0;
+    if(d.getMonth()===cm && d.getFullYear()===cy){ rev+=r; prof+=pr; }
+    const mm = months.find(x=>x.y===d.getFullYear()&&x.m===d.getMonth()); if(mm) mm.p+=pr; });
+  const maxP = Math.max(1, ...months.map(m=>m.p));
+  const money = v => '$'+v.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+  const since = Date.now()-864e5; let claude=0; data.forEach(p=>(p.history||[]).forEach(h=>{ if(/claude/i.test(h.by||'') && new Date(h.at).getTime()>=since) claude++; }));
+
+  // relógio NY + prazo de pick-up
+  const ny = new Date(now.toLocaleString('en-US',{timeZone:'America/New_York'}));
+  const cutoff = new Date(ny); cutoff.setHours(13,0,0,0); const left = cutoff-ny;
+  const nyTxt = ny.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  const pickTxt = left>0 ? `${Math.floor(left/36e5)}h ${Math.floor(left%36e5/6e4)}m left for same-day pick-ups` : 'Same-day pick-up window closed (1 PM ET)';
+  const hr = now.getHours(); const hello = hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+  const pickCount = items.filter(i=>i.group==='pickup' && !ticks[i.key]).length;
+
+  root.innerHTML = `
+  <header class="dx-head">
+    <div><div class="dx-hello">${hello}, Dai</div>
+      <div class="dx-date">${now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div></div>
+    <div class="dx-clock"><div class="dx-ny">🗽 New York <b>${nyTxt}</b></div><div class="dx-pick${left>0&&left<2*36e5&&pickCount?' urgent':''}">${pickTxt}</div></div>
+  </header>
+  <div class="dx-stats">
+    <div class="dx-stat" onclick="showScreen('list')"><span class="dx-stat-ico g1">✈</span><div><b>${active.filter(p=>p.mode==='exp').length}</b><small>Active exports</small></div></div>
+    <div class="dx-stat" onclick="showScreen('list')"><span class="dx-stat-ico g2">🛬</span><div><b>${active.filter(p=>p.mode==='imp').length}</b><small>Active imports</small></div></div>
+    <div class="dx-stat"><span class="dx-stat-ico g3">⏸</span><div><b>${onHold.length}</b><small>On hold</small></div></div>
+    <div class="dx-stat"><span class="dx-stat-ico g4">💬</span><div><b>${quotes.length}</b><small>Open quotes</small></div></div>
+  </div>
+  <div class="dx-grid">
+    <section class="dx-card dx-today">
+      <div class="dx-card-h"><h2>Today</h2><span class="dx-prog">${doneCount}/${items.length} done</span></div>
+      <div class="dx-bar"><i style="width:${items.length?Math.round(doneCount/items.length*100):0}%"></i></div>
+      ${todoHtml}
+    </section>
+    <aside class="dx-side">
+      <section class="dx-card"><div class="dx-card-h"><h2>This week</h2></div><div class="dx-week">${weekHtml}</div></section>
+      <section class="dx-card"><div class="dx-card-h"><h2>${today.toLocaleDateString('en-US',{month:'long'})}</h2><small>by DN sent</small></div>
+        <div class="dx-money"><div><small>Revenue</small><b>${money(rev)}</b></div><div><small>Profit</small><b>${money(prof)}</b></div><div><small>Margin</small><b>${rev?(prof/rev*100).toFixed(1)+'%':'—'}</b></div></div>
+        <div class="dx-bars">${months.map((m,i)=>`<div class="dx-bcol"><div class="dx-b${i===5?' now':''}" style="height:${Math.max(4,Math.round(m.p/maxP*64))}px" title="${m.n}: ${money(m.p)}"></div><span>${m.n}</span></div>`).join('')}</div>
+        <div class="dx-foot">Profit · last 6 months</div></section>
+      ${claude?`<section class="dx-card dx-claude"><div class="dx-card-h"><h2>🤖 Claude</h2><small>last 24h</small></div><div id="dx-claude-list"></div></section>`:''}
+    </aside>
+  </div>`;
+  if(claude){
+    const items2=[]; data.forEach(p=>(p.history||[]).forEach(h=>{ if(/claude/i.test(h.by||'') && new Date(h.at).getTime()>=since) items2.push({p,h}); }));
+    items2.sort((a,b)=>String(b.h.at).localeCompare(String(a.h.at)));
+    $('dx-claude-list').innerHTML = items2.slice(0,12).map(({p,h})=>`<div class="dx-cl" onclick="editProcess('${p.id}')"><b>${esc(title(p))}</b> · ${esc(h.f||'')}${h.to?` → <span>${esc(String(h.to).slice(0,40))}</span>`:''}</div>`).join('');
+  }
+}
+
 // Usado pelas rotinas do Claude (navegador do app):
 //   await afmClaudeUpdate('176-69835091', {awbStatus:'DEP MIA 11/26 01:25 EK9942'})
 // Procura pelo MAWB (só dígitos) ou File #, grava só o que mudou, registra no histórico como Claude e salva no Supabase.
@@ -3524,7 +3750,7 @@ function formatMoney(value){
   return '$' + number.toFixed(2).replace(',', '.');
 }
 
-function renderDashboard(){
+function renderDashboardLegacy(){
   const data = Array.isArray(processes) ? processes : [];
 
   const dashKpis = document.getElementById('dash-kpis');
