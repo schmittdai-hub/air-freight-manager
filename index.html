@@ -628,11 +628,11 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
           <input type="text" id="e_dg_desc" placeholder="e.g. Lithium Batteries UN3481">
         </div>
       </div>
-      <div class="lv-extra" id="e_lv_fields">
+      <div id="e_lv_fields">
         <div class="fields-grid cols-3" style="margin-top:10px;padding:10px 12px;background:var(--accent-light);border:1px solid #B0C8E8;border-radius:3px">
-          <div class="field"><label style="color:var(--accent)">Declared Value (USD)</label><input type="text" id="e_declared_value" placeholder="e.g. 2500.00"></div>
+          <div class="field"><label style="color:var(--accent)">Declared Value (USD)</label><input type="text" id="e_declared_value" placeholder="e.g. 2500.00" oninput="autoLV()"></div>
           <div class="field"><label style="color:var(--accent)">HTS Code</label><input type="text" id="e_hts_code" placeholder="e.g. 8471.30.0100"></div>
-          <div class="field"><label style="color:var(--accent)">AES ITN</label><input type="text" id="e_aes_itn" placeholder="e.g. X20240101123456"></div>
+          <div class="field"><label style="color:var(--accent)">AES ITN</label><input type="text" id="e_aes_itn" placeholder="e.g. X20240101123456" oninput="autoLV()"></div>
         </div>
       </div>
     </div>
@@ -2085,9 +2085,27 @@ function iDGT(t){
   else{$('i_lbl_cao').classList.add('active-dg');$('i_lbl_pax').classList.remove('active-dg');document.querySelector('input[name=i_dgsub][value=cao]').checked=true;}
 }
 function eLV(yes){
-  if(yes){$('e_lbl_lv_yes').classList.add('active');$('e_lbl_lv_no').classList.remove('active');$('e_lv_fields').classList.remove('visible');document.querySelector('input[name=e_lv][value=yes]').checked=true;}
-  else{$('e_lbl_lv_no').classList.add('active');$('e_lbl_lv_yes').classList.remove('active');$('e_lv_fields').classList.add('visible');document.querySelector('input[name=e_lv][value=no]').checked=true;}
+  // Low Value = só marcação YES/NO; os campos Declared Value / HTS / AES ITN ficam sempre visíveis
+  if(yes){$('e_lbl_lv_yes').classList.add('active');$('e_lbl_lv_no').classList.remove('active');document.querySelector('input[name=e_lv][value=yes]').checked=true;}
+  else{$('e_lbl_lv_no').classList.add('active');$('e_lbl_lv_yes').classList.remove('active');document.querySelector('input[name=e_lv][value=no]').checked=true;}
 }
+// Converte valor em USD aceitando 2500.00, 2,500.00, 2.500,00 ou 2500,00
+function parseUSD(v){
+  let t=String(v||'').replace(/[^0-9.,]/g,'');
+  if(!t) return NaN;
+  const lc=t.lastIndexOf(','), ld=t.lastIndexOf('.');
+  if(lc>-1&&ld>-1){ t = lc>ld ? t.replace(/\./g,'').replace(',','.') : t.replace(/,/g,''); }
+  else if(lc>-1){ t = /,\d{3}$/.test(t)&&t.split(',').length>1&&!/,\d{1,2}$/.test(t) ? t.replace(/,/g,'') : t.replace(',','.'); }
+  const n=parseFloat(t); return isNaN(n)?NaN:n;
+}
+// Marca Low Value automaticamente: ITN preenchido ou valor > USD 2,500 => NO; valor <= 2,500 sem ITN => YES
+function autoLV(){
+  const itn=($('e_aes_itn').value||'').trim();
+  const val=parseUSD($('e_declared_value').value);
+  if(itn){eLV(false);return;}
+  if(!isNaN(val)) eLV(val<=2500);
+}
+
 function setPUFrom(mode){
   if(mode==='same'){$('e_pu_same_btn').classList.add('active');$('e_pu_other_btn').classList.remove('active');$('e_pu_other_wrap').style.display='none';}
   else{$('e_pu_other_btn').classList.add('active');$('e_pu_same_btn').classList.remove('active');$('e_pu_other_wrap').style.display='block';}
@@ -2418,7 +2436,7 @@ function loadExport(p){
   eDG(p.dg==='dg');if(p.dg==='dg')eDGT(p.dgType||'pax');$('e_dg_desc').value = p.dgDesc||'';
   if(p.security==='unknown')eT('e_lbl_unknown','e_lbl_known');else eT('e_lbl_known','e_lbl_unknown');
   eLV(p.lv!=='no');
-  $('e_declared_value').value = p.declaredValue||'';$('e_hts_code').value = p.htsCode||'';$('e_aes_itn').value = p.aesItn||'';
+  $('e_declared_value').value = p.declaredValue||'';$('e_hts_code').value = p.htsCode||'';$('e_aes_itn').value = p.aesItn||'';{const _v=parseUSD(p.declaredValue);if((p.aesItn||'').trim()||(!isNaN(_v)&&_v>2500))eLV(false);}
   $('e_shipper').value = p.shipper||'';$('e_shipper_address').value = p.shipperAddress||'';
   $('e_consignee').value = p.consignee||'';$('e_consignee_address').value = p.consigneeAddress||'';
   $('e_legs').innerHTML='';(p.legs&&p.legs.length?p.legs:[{}]).forEach(l=>addLeg('e',l));
