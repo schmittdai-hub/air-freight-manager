@@ -824,6 +824,7 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
 .quote-sent-row{display:flex;gap:8px;align-items:flex-end;margin-top:10px;flex-wrap:wrap;}
 .quote-sent-row .field{flex:1;min-width:220px;}
 .quote-hint{font-size:11px;color:var(--text-hint);align-self:center;}
+.hist-src{color:var(--text-hint);font-size:11px;}
 </style>
 </head>
 <body>
@@ -3066,7 +3067,7 @@ function histRowHtml(h, extra){
   const change = (h.from || h.to) ? `${escapeHtml(h.from||'∅')} → <b>${escapeHtml(h.to||'∅')}</b>` : '';
   return `<div class="hist-row"${extra||''}><span class="hist-when">${escapeHtml(fmtWhen(h.at))}</span>`+
     `<span class="${isClaude?'hist-claude':''}">${isClaude?'🤖 Claude':escapeHtml(by||'—')}</span>`+
-    `<span><b>${escapeHtml(h.f||'')}</b>${change?': '+change:''}</span></div>`;
+    `<span><b>${escapeHtml(h.f||'')}</b>${change?': '+change:''}${h.src?`<span class="hist-src"> · ${escapeHtml(h.src)}</span>`:''}</span></div>`;
 }
 function renderHistory(x, p){
   const box = $(x+'_history'); if(!box) return;
@@ -3362,30 +3363,53 @@ function renderDashboard(){
 // Usado pelas rotinas do Claude (navegador do app):
 //   await afmClaudeUpdate('176-69835091', {awbStatus:'DEP MIA 11/26 01:25 EK9942'})
 // Procura pelo MAWB (só dígitos) ou File #, grava só o que mudou, registra no histórico como Claude e salva no Supabase.
-async function afmClaudeUpdate(ref, changes){
+async function afmClaudeUpdate(ref, changes, meta){
+  // meta: {src:'fonte da info', allowClose:true}. changes.chk: {nomination:'MM/DD/YYYY' | true | false, ...}
+  meta = meta || {};
   const digits = String(ref||'').replace(/\D/g,'');
   const p = (processes||[]).find(x =>
+    String(x.id) === String(ref) ||
     (digits.length >= 8 && String(x.mawb||'').replace(/\D/g,'') === digits) ||
-    String(x.fileNumber||'').trim().toUpperCase() === String(ref||'').trim().toUpperCase());
+    (String(x.fileNumber||'').trim() && String(x.fileNumber||'').trim().toUpperCase() === String(ref||'').trim().toUpperCase()));
   if(!p) return {ok:false, error:'process not found: '+ref};
-  const now = new Date().toISOString(), done = [];
+  changes = Object.assign({}, changes||{});
+  if(changes.status && /^(CLOSED|CANCELLED)$/i.test(changes.status) && !meta.allowClose)
+    return {ok:false, error:'closing needs Dai confirmation (pass {allowClose:true} after she confirms)'};
+  const now = new Date().toISOString(), done = [], src = meta.src ? String(meta.src).slice(0,140) : '';
   p.history = Array.isArray(p.history) ? p.history : [];
-  Object.keys(changes||{}).forEach(k => {
+  const push = (f, from, to) => p.history.push(Object.assign({at:now, by:'Claude', f, from:histCut(from), to:histCut(to)}, src?{src}:{}) );
+  // checklist
+  if(changes.chk && typeof changes.chk === 'object'){
+    const keys = p.mode==='exp' ? EXP_CHK_KEYS : IMP_CHK_KEYS, list = p.mode==='exp' ? EXP_CHECKLIST : IMP_CHECKLIST;
+    p.checklist = p.checklist || {};
+    Object.entries(changes.chk).forEach(([k, v]) => {
+      const i = keys.indexOf(k); if(i < 0) return;
+      const cur = p.checklist['chk_'+i] || {}, wasDone = !!(cur.done||cur.checked), wasDate = cur.date||'';
+      const wantDone = v !== false, wantDate = typeof v === 'string' ? v : wasDate;
+      if(wasDone === wantDone && wasDate === wantDate) return;
+      p.checklist['chk_'+i] = Object.assign({}, cur, {done:wantDone, date: wantDone ? wantDate : ''});
+      push('✓ '+(list[i].label||k), wasDone ? ('done'+(wasDate?' '+wasDate:'')) : '', wantDone ? ('done'+(wantDate?' '+wantDate:'')) : '');
+      done.push('chk.'+k);
+    });
+    delete changes.chk;
+  }
+  Object.keys(changes).forEach(k => {
     if(k === 'history' || k === 'id' || k === 'key' || k === 'mode') return;
     const a = histNorm(p[k]), b = histNorm(changes[k]);
     if(a === b) return;
-    p.history.push({at:now, by:'Claude', f:HIST_FIELDS[k]||k, from:histCut(a), to:histCut(b)});
+    push(HIST_FIELDS[k]||k, a, b);
     p[k] = changes[k];
     done.push(k);
   });
-  if('awbStatus' in (changes||{})) p.awbStatusAt = now;
-  if(!done.length && !('awbStatus' in (changes||{}))) return {ok:true, changed:[], file:p.fileNumber};
+  if('awbStatus' in changes) p.awbStatusAt = now;
+  if(!done.length && !('awbStatus' in changes)) return {ok:true, changed:[], file:p.fileNumber||p.mawb};
+  if('status' in changes && typeof applyClosedAt === 'function') try{ applyClosedAt(p); }catch(_){}
   p.history = p.history.slice(-300);
   p.updatedAt = now;
   await saveProcessCloud(p);
   saveLocal();
   if(typeof renderDashboard === 'function') try{ renderDashboard(); }catch(_){}
-  return {ok:true, changed:done, file:p.fileNumber};
+  return {ok:true, changed:done, file:p.fileNumber||p.mawb};
 }
 window.afmClaudeUpdate = afmClaudeUpdate;
 
