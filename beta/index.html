@@ -807,6 +807,19 @@ body::after{width:700px;height:560px;right:-180px;bottom:-200px;border-radius:40
   .dx-claude{grid-column:1/-1;}
 }
 @media (max-width:700px){.dx-side{grid-template-columns:1fr;}}
+
+/* Autocomplete v2 */
+.ac-wrap{position:relative;}
+.ac-list{top:calc(100% + 4px)!important;border:1px solid var(--glass-border)!important;border-radius:16px!important;background:rgba(255,255,255,.96)!important;
+  box-shadow:var(--shadow-md)!important;max-height:320px!important;padding:6px;z-index:400!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);}
+.ac-item{padding:10px 12px!important;border-radius:12px;cursor:pointer;border:none!important;min-height:44px;}
+.ac-item:hover{background:var(--accent-light)!important;}
+.ac-item-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.ac-item-name{font-weight:600;font-size:14px;color:var(--text);}
+.ac-item-type{font-size:11px!important;color:var(--text-hint)!important;text-transform:capitalize;}
+.ac-item-addr{font-size:12px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ac-item-addr i{color:var(--text-hint);}
+textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-color:#7ADDBB!important;transition:box-shadow .3s;}
 </style>
 </head>
 <body>
@@ -2451,45 +2464,78 @@ async function deleteCompany(id){
 // ============================================
 // AUTOCOMPLETE
 // ============================================
+// Autocomplete v2: mostra ao focar, aceita várias unidades (endereços) da mesma empresa, preenche endereço ao escolher
+const AC_ADDR_MAP = {'e_shipper':'e_shipper_address','e_consignee':'e_consignee_address','i_shipper':'i_shipper_address','i_consignee':'i_consignee_address'};
+function companyTypes(c){ return (c.types && c.types.length) ? c.types : (c.type?[c.type]:[]); }
+function companyUsage(c){
+  const n = String(c.name||'').trim().toUpperCase(); let k = 0;
+  (processes||[]).forEach(p => { ['shipper','consignee','agent','trucker','airline','customsBroker'].forEach(f => { if(String(p[f]||'').trim().toUpperCase()===n) k++; }); });
+  return k;
+}
 function acFilter(inputId,type){
-  const inp = $(inputId);
-  const list = $('ac_'+inputId);
+  const inp = $(inputId), list = $('ac_'+inputId); if(!inp||!list) return;
   const q = inp.value.trim().toLowerCase();
-  if(!q){list.style.display='none';return;}
-  const matches = companies.filter(c=>{
-    if(!c.name.toLowerCase().includes(q)) return false;
-    if(type==='any') return true;
-    const tlist = (c.types && c.types.length) ? c.types : (c.type?[c.type]:[]);
-    return tlist.includes(type);
-  }).slice(0,6);
-  if(!matches.length){list.style.display='none';return;}
-  list.innerHTML = matches.map(c=>{
-    const tlist = (c.types && c.types.length) ? c.types : (c.type?[c.type]:[]);
-    return `
-    <div class="ac-item" onclick="acPick('${inputId}','${escapeAttr(c.name)}','${c.id}')">
-      <span class="ac-item-name">${escapeHtml(c.name)}</span>
-      <span class="ac-item-type">${escapeHtml(tlist.join(', '))}</span>
+  const party = (type==='shipper'||type==='consignee');
+  const okType = c => { const t = companyTypes(c); if(type==='any'||!t.length) return true; return party ? (t.includes('shipper')||t.includes('consignee')) : t.includes(type); };
+  let matches = companies.filter(c => okType(c) && (!q || String(c.name||'').toLowerCase().includes(q) || (q.length>2 && String(c.address||'').toLowerCase().includes(q))));
+  matches = matches.map(c => ({c, u: companyUsage(c), starts: q && String(c.name||'').toLowerCase().startsWith(q) ? 1 : 0}))
+    .sort((x,y) => y.starts-x.starts || y.u-x.u || String(x.c.name).localeCompare(String(y.c.name))).slice(0,8).map(x=>x.c);
+  if(!matches.length){ list.style.display='none'; return; }
+  list.innerHTML = matches.map(c => {
+    const addr = String(c.address||'').replace(/\s+/g,' ').trim();
+    return `<div class="ac-item" onmousedown="event.preventDefault()" onclick="acPick('${inputId}','${escapeAttr(c.name)}','${c.id}')">
+      <div class="ac-item-top"><span class="ac-item-name">${escapeHtml(c.name)}</span><span class="ac-item-type">${escapeHtml(companyTypes(c).join(' · '))}</span></div>
+      ${AC_ADDR_MAP[inputId] ? `<div class="ac-item-addr">${addr ? '📍 '+escapeHtml(addr) : '<i>no address saved</i>'}</div>` : ''}
     </div>`;
   }).join('');
   list.style.display='block';
 }
 function acPick(inputId,name,companyId){
-  $(inputId).value = name;
+  const inp = $(inputId); inp.value = name;
   $('ac_'+inputId).style.display='none';
-  // Auto-fill address — only for shipper/consignee fields, only when target is empty
   const c = companies.find(x=>x.id===companyId);
-  if(c){
-    const addrMap = {
-      'e_shipper':'e_shipper_address','e_consignee':'e_consignee_address',
-      'i_shipper':'i_shipper_address','i_consignee':'i_consignee_address'
-    };
-    const addr = c.address || c.notes || ''; // dedicated address; legacy fallback to notes
-    if(addrMap[inputId] && addr){
-      const addrEl = $(addrMap[inputId]);
-      if(addrEl && !addrEl.value.trim()) addrEl.value = addr;
+  const addrId = AC_ADDR_MAP[inputId];
+  if(c && addrId){
+    const addr = c.address || '';
+    const el = $(addrId);
+    if(el && addr){ el.value = addr; el.dispatchEvent(new Event('input',{bubbles:true})); el.classList.add('ac-filled'); setTimeout(()=>el.classList.remove('ac-filled'),1200); }
+  }
+  inp.dispatchEvent(new Event('change',{bubbles:true}));
+}
+// Liga o "mostrar ao focar" em todos os campos com autocomplete
+function acWireFocus(){
+  document.querySelectorAll('input[oninput^="acFilter("]').forEach(inp => {
+    if(inp.dataset.acWired) return; inp.dataset.acWired = '1';
+    const m = inp.getAttribute('oninput').match(/acFilter\('([^']+)','([^']+)'\)/); if(!m) return;
+    inp.addEventListener('focus', () => acFilter(m[1], m[2]));
+  });
+}
+document.addEventListener('DOMContentLoaded', acWireFocus); setTimeout(acWireFocus, 0);
+// Aprende ao salvar: shipper/consignee com endereço entram (ou completam) o cadastro de Companies
+async function learnCompanies(p){
+  const norm = s => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const pairs = [['shipper', p.shipper, p.shipperAddress], ['consignee', p.consignee, p.consigneeAddress]];
+  for(const [role, name0, addr0] of pairs){
+    const name = String(name0||'').trim(), addr = String(addr0||'').trim();
+    if(!name || /[+\/]|MLE\d|CONSOLIDATION/i.test(name) || name.length > 60) continue;
+    if(addr && (addr.length < 12 || /MLE\d/i.test(addr))) continue;
+    const same = companies.filter(c => norm(c.name) === norm(name));
+    if(addr && same.some(c => norm(c.address) === norm(addr))) { continue; }
+    let c = addr ? same.find(c => !String(c.address||'').trim()) : same[0];
+    if(c){
+      let changed = false;
+      if(addr && !c.address){ c.address = addr; changed = true; }
+      const t = companyTypes(c); if(!t.includes(role)){ c.types = t.concat([role]); c.type = c.types[0]; changed = true; }
+      if(changed) await saveCompanyCloud(c);
+    } else if(addr || !same.length){
+      if(!addr) continue; // só cria automaticamente quando há endereço
+      c = {id:'c_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), name, types:[role], type:role, address:addr, contact:'', phone:'', notes:'auto: learned from covers'};
+      companies.push(c); await saveCompanyCloud(c);
     }
   }
+  saveLocalCompanies();
 }
+
 document.addEventListener('click',e=>{
   if(!e.target.closest('.ac-wrap')){
     document.querySelectorAll('.ac-list').forEach(l=>l.style.display='none');
@@ -3409,6 +3455,7 @@ async function saveProcess(mode, opts){
   if(merged && merged.fields.length) applyMergedToForm(prefix, p, merged.fields);
   loadAwbAndHistory(prefix, p);
 
+  try{ learnCompanies(p); }catch(_){}
   if(isNew) processes.unshift(p);
   else {
     var idx = processes.findIndex(function(x){ return x.id === id; });
