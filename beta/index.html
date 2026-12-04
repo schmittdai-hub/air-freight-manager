@@ -820,6 +820,10 @@ body::after{width:700px;height:560px;right:-180px;bottom:-200px;border-radius:40
 .ac-item-addr{font-size:12px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ac-item-addr i{color:var(--text-hint);}
 textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-color:#7ADDBB!important;transition:box-shadow .3s;}
+
+.quote-sent-row{display:flex;gap:8px;align-items:flex-end;margin-top:10px;flex-wrap:wrap;}
+.quote-sent-row .field{flex:1;min-width:220px;}
+.quote-hint{font-size:11px;color:var(--text-hint);align-self:center;}
 </style>
 </head>
 <body>
@@ -1059,6 +1063,11 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
       <div class="drive-row" style="margin-top:10px">
         <div class="field"><label>📁 Drive folder (link)</label><input type="text" id="e_drive_link" placeholder="https://drive.google.com/drive/folders/..."></div>
         <button type="button" class="drive-open-btn" onclick="openDrive('e')">📁 Open</button>
+      </div>
+      <div class="quote-sent-row" id="e_quote_row" style="display:none">
+        <div class="field"><label>💬 Quote sent to agent (date)</label><input type="text" id="e_quote_sent" placeholder="MM/DD/YYYY — empty = not answered yet"></div>
+        <button type="button" class="drive-open-btn" onclick="markQuoteSent('e')">Sent today</button>
+        <span class="quote-hint">Only answered quotes go to the GCC Daily Report</span>
       </div>
     </div>
   </div>
@@ -1358,6 +1367,11 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
       <div class="drive-row" style="margin-top:10px">
         <div class="field"><label>📁 Drive folder (link)</label><input type="text" id="i_drive_link" placeholder="https://drive.google.com/drive/folders/..."></div>
         <button type="button" class="drive-open-btn" onclick="openDrive('i')">📁 Open</button>
+      </div>
+      <div class="quote-sent-row" id="i_quote_row" style="display:none">
+        <div class="field"><label>💬 Quote sent to agent (date)</label><input type="text" id="i_quote_sent" placeholder="MM/DD/YYYY — empty = not answered yet"></div>
+        <button type="button" class="drive-open-btn" onclick="markQuoteSent('i')">Sent today</button>
+        <span class="quote-hint">Only answered quotes go to the GCC Daily Report</span>
       </div>
     </div>
   </div>
@@ -2058,6 +2072,7 @@ function rowToProcess(r){
     awbStatus:     src.awbStatus   || src.awb_status || '',
     awbStatusAt:   src.awbStatusAt || src.awb_status_at || '',
     driveLink:     src.driveLink   || src.drive_link || '',
+    quoteSent:     src.quoteSent   || src.quote_sent || '',
     history:       Array.isArray(src.history) ? src.history : [],
     shipper:       src.shipper     || '',
     shipperAddress:src.shipperAddress || src.shipper_address || '',
@@ -2139,6 +2154,7 @@ function processToRow(p) {
   data['awb_status'] = p.awbStatus || '';
   data['awb_status_at'] = p.awbStatusAt || '';
   data['drive_link'] = p.driveLink || '';
+  data['quote_sent'] = p.quoteSent || '';
   data['history'] = Array.isArray(p.history) ? p.history : [];
   data[pfx + 'shipper'] = p.shipper || '';
   data[pfx + 'shipper_address'] = p.shipperAddress || '';
@@ -3003,6 +3019,8 @@ function loadAwbAndHistory(x, p){
   const a = $(x+'_awb_status'), b = $(x+'_awb_status_at');
   if(a) a.value = (p && p.awbStatus) || '';
   const dl = $(x+'_drive_link'); if(dl) dl.value = (p && p.driveLink) || '';
+  const qs = $(x+'_quote_sent'); if(qs) qs.value = (p && p.quoteSent) || '';
+  syncQuoteRow(x);
   if(b) b.value = (p && p.awbStatusAt) ? fmtWhen(p.awbStatusAt) : '';
   renderHistory(x, p);
 }
@@ -3012,7 +3030,7 @@ const HIST_FIELDS = {
   eta:'ETA', lastFreeDay:'Last Free Day', cassWeight:'CASS Weight', chargeable:'Chargeable', airfreightCost:'Airfreight Cost',
   puDate:'Pick-up Date', puFrom:'Pick-up From', transferDate:'Transfer Date', trucker:'Trucker', cfs:'CFS', inlandCost:'Inland Cost',
   cfsCost:'CFS Cost', declaredValue:'Declared Value', htsCode:'HTS Code', aesItn:'AES ITN', lv:'Low Value', dg:'DG',
-  security:'Shipper Security', awbStatus:'Airline Status', driveLink:'Drive Folder', customsBroker:'Customs Broker', incoterm:'Incoterm', ies:'IES',
+  security:'Shipper Security', awbStatus:'Airline Status', driveLink:'Drive Folder', quoteSent:'Quote Sent', customsBroker:'Customs Broker', incoterm:'Incoterm', ies:'IES',
   feeCfs:'Fee CFS', feeAirline:'Fee Airline', feeStorage:'Fee Storage', feeWaiting:'Fee Waiting', feeCustoms:'Fee Customs',
   feeOther:'Fee Other', comments:'Comments', agentUpdate:'Latest Update to Agent', revenue:'Revenue', profit:'Profit'
 };
@@ -3080,6 +3098,21 @@ function renderClaudeBadge(anchor){
   if(!items.length) l.style.display = 'none';
 }
 
+function syncQuoteRow(x){
+  const sel = $(x==='e'?'exp-status-select':'imp-status-select'), row = $(x+'_quote_row');
+  if(!sel||!row) return;
+  const isQ = String(sel.value||'').toUpperCase()==='QUOTE', has = !!(($(x+'_quote_sent')||{}).value||'').trim();
+  row.style.display = (isQ || has) ? 'flex' : 'none';
+}
+function markQuoteSent(x){
+  const d=new Date(), z=n=>String(n).padStart(2,'0');
+  const el=$(x+'_quote_sent'); el.value = z(d.getMonth()+1)+'/'+z(d.getDate())+'/'+d.getFullYear();
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+}
+document.addEventListener('change', e => { if(e.target && (e.target.id==='exp-status-select'||e.target.id==='imp-status-select')) syncQuoteRow(e.target.id==='exp-status-select'?'e':'i'); });
+// Quote conta como respondida se tiver a data de envio ou se o Latest Update disser que foi cotada
+const QUOTE_SENT_RE = /\bquoted\b|\bquote[sd]?\s+(sent|provided|shared|submitted|issued)|\brates?\s+(sent|provided|shared|submitted)|\bsent\s+(the\s+)?(quote|rates?)\b/i;
+function isQuoteAnswered(p){ return !!String(p.quoteSent||'').trim() || QUOTE_SENT_RE.test(p.agentUpdate||''); }
 function afmClone(o){ try{ return JSON.parse(JSON.stringify(o)); }catch(_){ return null; } }
 function openDrive(x){
   const v = ($(x+'_drive_link')||{}).value || '';
@@ -3444,6 +3477,7 @@ async function saveProcess(mode, opts){
 
   p.awbStatus   = val(prefix+'_awb_status');
   p.driveLink   = val(prefix+'_drive_link');
+  p.quoteSent   = val(prefix+'_quote_sent');
   var base = isNew ? null : (currentEdit.base || existing);
   p.awbStatusAt = (base && (base.awbStatus||'') === p.awbStatus) ? (base.awbStatusAt||'') : (p.awbStatus ? new Date().toISOString() : '');
   var newEntries = buildHistory(base, p).slice(base && Array.isArray(base.history) ? base.history.length : 0);
@@ -4322,6 +4356,8 @@ function isOnGccReport(p){
   if(isFrozenStatus(p)) return false;
   if(gccChkDone(p,'file_closed')) return false;
   if(GCC_FILE_CLOSED_RE.test(p.agentUpdate||'')) return false;
+  // Quotes: só entram depois de respondidas; ficam até virar nomeação (status muda) ou ser fechadas
+  if(String(p.status||'').toUpperCase()==='QUOTE') return isQuoteAnswered(p);
   if(p.mode==='imp') return !gccChkDone(p,'dn_sent');
   const dep = gccChkDone(p,'departure_date');
   if(!(gccChkDone(p,'dn_sent') && dep)) return true;
