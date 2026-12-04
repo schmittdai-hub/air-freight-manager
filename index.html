@@ -3953,80 +3953,81 @@ function exportExcel(){
     return isNaN(n)?null:n;
   }
 
-  // Build data rows
+  // Formato da planilha Files (Seacoast): A–Q + R (%) — pronto para colar no fim da aba do ano
+  function toDateCell(str){
+    const d = parseAnyDate(str); if(!d) return null;
+    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  }
+  function getBillingFiles(p){
+    const b = getBilling(p); if(b) return b;
+    if(/file\s*-?\s*closed/i.test(p.agentUpdate||'')){
+      const n = chkByName(p,'nomination'); const d = n && parseAnyDate(n.date);
+      return d ? MONTHS[d.getMonth()] : '';
+    }
+    return '';
+  }
+  function sclFile(v){ const t = String(v||'').trim(); return /^\d+$/.test(t) ? Number(t) : t; }
+  function money(v){ if(v===''||v===null||v===undefined) return null; const n = parseUSD(v); return isNaN(n) ? null : n; }
+
   const HEADERS = ['Nomination','Billing','Agent','Ops.','Shipment Type','Airline',
                    'HAWB','SCL File No','MAWB Number','Client','Pieces','Weight',
-                   'Reference #','Notes','Update','Revenue','Profit'];
-  const COL_WIDTHS = [14,10,14,10,14,10,16,14,18,30,8,10,24,44,12,14,14];
-  const MONEY_COLS = new Set(['Revenue','Profit']); // columns that must be numeric
+                   'Reference #','Notes','Update','Revenue','Profit','%'];
+  const COL_WIDTHS = [12,10,14,10,14,10,16,14,18,30,8,10,24,44,10,14,14,9];
 
-  const dataRows = processes.map(p=>[
-    getNomination(p),
-    getBilling(p),
+  const sorted = processes.slice().sort((a,b)=>{
+    const da = parseAnyDate(getNomination(a)), db = parseAnyDate(getNomination(b));
+    if(da && db) return da - db; if(da) return -1; if(db) return 1; return 0;
+  });
+
+  const dataRows = sorted.map(p=>[
+    toDateCell(getNomination(p)),
+    getBillingFiles(p),
     p.agent||'',
     'Daiane',
     p.mode==='exp'?'Air Export':'Air Import',
     p.airline||'',
-    p.hawb||'',
-    p.fileNumber||'',
+    String(p.hawb||''),
+    sclFile(p.fileNumber),
     p.mawb||'',
     p.mode==='exp'?(p.shipper||''):(p.consignee||''),
     getTotalPieces(p),
     getGrossWeight(p),
     p.reference||'',
     p.agentUpdate||'',
-    getLastUpdate(p),
-    toMoney(p.revenue),
-    toMoney(p.profit)
+    toDateCell(getLastUpdate(p)),
+    money(p.revenue),
+    money(p.profit),
+    null
   ]);
 
   // ── Build workbook with ExcelJS ──
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('Processes');
 
-  // Header row
   ws.addRow(HEADERS);
   const headerRow = ws.getRow(1);
-  headerRow.font = {bold:true, name:'Calibri', size:11};
   headerRow.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FF1A4F8A'}};
   headerRow.font = {bold:true, name:'Calibri', size:11, color:{argb:'FFFFFFFF'}};
   headerRow.alignment = {vertical:'middle', horizontal:'center'};
   headerRow.height = 20;
-
-  // Column widths
   ws.columns = HEADERS.map((h,i)=>({header:h, width:COL_WIDTHS[i]}));
 
-  // Data rows
+  // Sem cores/bordas nos dados: colar na Files não leva formatação estranha
   dataRows.forEach(rowData=>{
     const row = ws.addRow(rowData);
-    row.height = 16;
-
+    const r = row.number;
     HEADERS.forEach((h,ci)=>{
       const cell = row.getCell(ci+1);
-      const val  = rowData[ci];
-      const isEmpty = val===null||val===undefined||val==='';
-
-      // Yellow fill for empty cells
-      if(isEmpty){
-        cell.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF9C4'}};
-      }
-
-      // Number format for money columns
-      if(MONEY_COLS.has(h)){
-        if(!isEmpty && val!==null){
-          cell.numFmt = '"$"#,##0.00';  // Excel will display with its own locale but store as number
-          cell.value  = val;            // already a JS float — no comma issue
+      cell.font = {name:'Calibri', size:11};
+      if(h==='Nomination' || h==='Update'){ if(cell.value) cell.numFmt = 'mm/dd/yy;@'; }
+      else if(h==='HAWB' || h==='MAWB Number' || h==='Reference #'){ cell.numFmt = '@'; }
+      else if(h==='Revenue' || h==='Profit'){ if(cell.value!==null) cell.numFmt = '"$"#,##0.00'; }
+      else if(h==='%'){
+        if(typeof rowData[15]==='number' && rowData[15] !== 0){
+          cell.value = {formula:'Q'+r+'/P'+r, result:(rowData[16]||0)/rowData[15]};
+          cell.numFmt = '0.00%';
         }
       }
-
-      // Thin border on all cells
-      cell.border = {
-        top:   {style:'thin', color:{argb:'FFD8D5CE'}},
-        left:  {style:'thin', color:{argb:'FFD8D5CE'}},
-        bottom:{style:'thin', color:{argb:'FFD8D5CE'}},
-        right: {style:'thin', color:{argb:'FFD8D5CE'}}
-      };
-
       cell.alignment = {vertical:'middle', wrapText: h==='Notes'};
     });
   });
