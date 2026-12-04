@@ -179,6 +179,15 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
 .dg-subtype-row{display:none;}
 .dg-subtype-row.visible{display:flex;gap:10px;align-items:center;margin-top:8px;padding:10px 12px;background:var(--dg-bg);border:1px solid var(--dg-border);border-radius:3px;}
 .dg-row-label{font-size:11px;font-weight:600;color:var(--dg-text);letter-spacing:.05em;}
+.hist-box{max-height:280px;overflow:auto;font-size:12px;}
+.hist-row{display:grid;grid-template-columns:96px 78px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border,#e5e5e5);}
+.hist-row .hist-when{font-family:'IBM Plex Mono',monospace;color:var(--text-hint);font-size:11px;}
+.hist-claude{color:#7B4FBF;font-weight:600;}
+.hist-empty{color:var(--text-hint);font-size:12px;}
+.awb-mini{font-size:10px;color:var(--text-hint);margin-top:2px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#dash-claude-badge{font-size:11px;font-weight:500;color:#7B4FBF;margin-left:10px;cursor:pointer;}
+#dash-claude-list{display:none;margin:-4px 0 10px;font-size:12px;}
+#dash-claude-list .hist-row{grid-template-columns:96px 90px 1fr;cursor:pointer;}
 .lv-extra{display:none;}
 .lv-extra.visible{display:contents;}
 .pu-toggle-row{display:flex;gap:6px;}
@@ -635,6 +644,10 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
           <div class="field"><label style="color:var(--accent)">AES ITN</label><input type="text" id="e_aes_itn" placeholder="e.g. X20240101123456" oninput="autoLV()"></div>
         </div>
       </div>
+      <div class="fields-grid cols-2" style="margin-top:10px">
+        <div class="field"><label>✈ Airline Status (AWB tracking)</label><input type="text" id="e_awb_status" placeholder="e.g. DEP 12/03 QR726 · ARR JFK 12/04"></div>
+        <div class="field"><label>Last AWB check</label><input type="text" id="e_awb_status_at" readonly tabindex="-1" placeholder="—" style="background:var(--bg);color:var(--text-hint);cursor:default"></div>
+      </div>
     </div>
   </div>
 
@@ -824,6 +837,11 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
     </div>
   </div>
 
+  <div class="section">
+    <div class="section-header"><span class="section-title">10 · Change History</span></div>
+    <div class="section-body"><div class="hist-box" id="e_history"></div></div>
+  </div>
+
   <div class="form-actions">
     <button class="btn btn-back" onclick="showScreen('list')">← Back to List</button>
     <button class="btn btn-primary" onclick="saveProcess('exp')">💾 Save</button>
@@ -920,6 +938,10 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
           <label style="color:var(--dg-text)">DG Description / UN Number</label>
           <input type="text" id="i_dg_desc" placeholder="e.g. Lithium Batteries UN3481">
         </div>
+      </div>
+      <div class="fields-grid cols-2" style="margin-top:10px">
+        <div class="field"><label>✈ Airline Status (AWB tracking)</label><input type="text" id="i_awb_status" placeholder="e.g. DEP 12/03 QR726 · ARR JFK 12/04"></div>
+        <div class="field"><label>Last AWB check</label><input type="text" id="i_awb_status_at" readonly tabindex="-1" placeholder="—" style="background:var(--bg);color:var(--text-hint);cursor:default"></div>
       </div>
     </div>
   </div>
@@ -1070,6 +1092,11 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
         <div class="rev-card"><div class="rev-label">File Profit ($)</div><input type="text" inputmode="decimal" id="i_profit" placeholder="0.00" oninput="sanitizeMoney(this)"></div>
       </div>
     </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header imp-hdr"><span class="section-title">10 · Change History</span></div>
+    <div class="section-body"><div class="hist-box" id="i_history"></div></div>
   </div>
 
   <div class="form-actions">
@@ -1612,6 +1639,9 @@ function rowToProcess(r){
     declaredValue: src.declaredValue || src.declared_value || '',
     htsCode:       src.htsCode     || src.hts_code || '',
     aesItn:        src.aesItn      || src.aes_itn  || '',
+    awbStatus:     src.awbStatus   || src.awb_status || '',
+    awbStatusAt:   src.awbStatusAt || src.awb_status_at || '',
+    history:       Array.isArray(src.history) ? src.history : [],
     shipper:       src.shipper     || '',
     shipperAddress:src.shipperAddress || src.shipper_address || '',
     consignee:     src.consignee   || '',
@@ -1689,6 +1719,9 @@ function processToRow(p) {
   data[pfx + 'dg_type'] = p.dgType || 'pax';
   data[pfx + 'dg_desc'] = p.dgDesc || '';
   data['closed_at'] = p.closedAt || '';
+  data['awb_status'] = p.awbStatus || '';
+  data['awb_status_at'] = p.awbStatusAt || '';
+  data['history'] = Array.isArray(p.history) ? p.history : [];
   data[pfx + 'shipper'] = p.shipper || '';
   data[pfx + 'shipper_address'] = p.shipperAddress || '';
   data[pfx + 'consignee'] = p.consignee || '';
@@ -2380,6 +2413,7 @@ function initPickers(){
 function newProcess(mode){
   currentEdit = {mode, id:null};
   clearForm(mode);
+  renderHistory(mode==='exp'?'e':'i', null);
   if(mode==='exp'){
     $('e_legs').innerHTML='';addLeg('e');
     $('e_vols').innerHTML='';addVolume('e');
@@ -2453,6 +2487,7 @@ function loadExport(p){
   $('e_comments').value = p.comments||'';
   $('e_agent_update').value = p.agentUpdate||'';
   $('e_revenue').value = p.revenue||'';$('e_profit').value = p.profit||'';
+  loadAwbAndHistory('e',p);
   $('exp-days-open').textContent = daysOpenText(p);
   recalcTotals('e');
 }
@@ -2496,8 +2531,99 @@ function loadImport(p){
   $('i_comments').value = p.comments||'';
   $('i_agent_update').value = p.agentUpdate||'';
   $('i_revenue').value = p.revenue||'';$('i_profit').value = p.profit||'';
+  loadAwbAndHistory('i',p);
   $('imp-days-open').textContent = daysOpenText(p);
   recalcTotals('i');
+}
+
+// ============================================
+// AWB STATUS + CHANGE HISTORY
+// Rotinas do Claude gravam em data.history entradas {at, by:'Claude', f, from, to}
+// ============================================
+function fmtWhen(iso){
+  if(!iso) return '';
+  const d = new Date(iso); if(isNaN(d)) return String(iso);
+  const z = n => String(n).padStart(2,'0');
+  return z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+}
+function loadAwbAndHistory(x, p){
+  const a = $(x+'_awb_status'), b = $(x+'_awb_status_at');
+  if(a) a.value = (p && p.awbStatus) || '';
+  if(b) b.value = (p && p.awbStatusAt) ? fmtWhen(p.awbStatusAt) : '';
+  renderHistory(x, p);
+}
+const HIST_FIELDS = {
+  status:'Status', fileNumber:'File #', mawb:'MAWB', hawb:'HAWB', airline:'Airline', origin:'Origin', dest:'Dest',
+  agent:'Agent', reference:'Reference', shipper:'Shipper', consignee:'Consignee', cutoff:'Cut-off', departure:'Departure',
+  eta:'ETA', lastFreeDay:'Last Free Day', cassWeight:'CASS Weight', chargeable:'Chargeable', airfreightCost:'Airfreight Cost',
+  puDate:'Pick-up Date', puFrom:'Pick-up From', transferDate:'Transfer Date', trucker:'Trucker', cfs:'CFS', inlandCost:'Inland Cost',
+  cfsCost:'CFS Cost', declaredValue:'Declared Value', htsCode:'HTS Code', aesItn:'AES ITN', lv:'Low Value', dg:'DG',
+  security:'Shipper Security', awbStatus:'Airline Status', customsBroker:'Customs Broker', incoterm:'Incoterm', ies:'IES',
+  feeCfs:'Fee CFS', feeAirline:'Fee Airline', feeStorage:'Fee Storage', feeWaiting:'Fee Waiting', feeCustoms:'Fee Customs',
+  feeOther:'Fee Other', comments:'Comments', agentUpdate:'Latest Update to Agent', revenue:'Revenue', profit:'Profit'
+};
+function histNorm(v){
+  let s = (v === null || v === undefined) ? '' : String(v).trim();
+  if(s === '0' || s === '0.00') s = '';
+  return s;
+}
+function histCut(s){ s = String(s||''); return s.length > 120 ? s.slice(0,117)+'…' : s; }
+function buildHistory(old, p){
+  const now = new Date().toISOString();
+  const hist = (old && Array.isArray(old.history)) ? old.history.slice() : [];
+  if(!old){
+    hist.push({at:now, by:'Dai', f:'Process created', from:'', to:''});
+    return hist;
+  }
+  Object.keys(HIST_FIELDS).forEach(k => {
+    const a = histNorm(old[k]), b = histNorm(p[k]);
+    if(a !== b) hist.push({at:now, by:'Dai', f:HIST_FIELDS[k], from:histCut(a), to:histCut(b)});
+  });
+  const list = p.mode === 'exp' ? EXP_CHECKLIST : IMP_CHECKLIST;
+  const oc = old.checklist || {}, nc = p.checklist || {};
+  list.forEach((item, i) => {
+    const o = oc['chk_'+i], n = nc['chk_'+i];
+    const od = !!(o && (o.done || o.checked)), nd = !!(n && (n.done || n.checked));
+    if(od !== nd) hist.push({at:now, by:'Dai', f:'✓ '+(item.label||('Item '+(i+1))), from:od?'done':'', to:nd?'done':''});
+  });
+  return hist.slice(-300);
+}
+function histRowHtml(h, extra){
+  const by = String(h.by||'');
+  const isClaude = /claude/i.test(by);
+  const change = (h.from || h.to) ? `${escapeHtml(h.from||'∅')} → <b>${escapeHtml(h.to||'∅')}</b>` : '';
+  return `<div class="hist-row"${extra||''}><span class="hist-when">${escapeHtml(fmtWhen(h.at))}</span>`+
+    `<span class="${isClaude?'hist-claude':''}">${isClaude?'🤖 Claude':escapeHtml(by||'—')}</span>`+
+    `<span><b>${escapeHtml(h.f||'')}</b>${change?': '+change:''}</span></div>`;
+}
+function renderHistory(x, p){
+  const box = $(x+'_history'); if(!box) return;
+  const h = (p && Array.isArray(p.history)) ? p.history : [];
+  box.innerHTML = h.length ? h.slice().reverse().map(e=>histRowHtml(e)).join('')
+    : '<div class="hist-empty">No changes recorded yet.</div>';
+}
+function renderClaudeBadge(anchor){
+  if(!anchor || !anchor.parentNode) return;
+  const since = Date.now() - 24*3600*1000;
+  const items = [];
+  (processes||[]).forEach(p => (p.history||[]).forEach(h => {
+    if(/claude/i.test(String(h.by||'')) && new Date(h.at).getTime() >= since) items.push({p, h});
+  }));
+  items.sort((a,b) => String(b.h.at).localeCompare(String(a.h.at)));
+  let b = $('dash-claude-badge');
+  if(!b){
+    b = document.createElement('span'); b.id = 'dash-claude-badge';
+    anchor.parentNode.appendChild(b);
+    const list = document.createElement('div'); list.id = 'dash-claude-list';
+    anchor.parentNode.parentNode.insertBefore(list, anchor.parentNode.nextSibling);
+    b.onclick = () => { const l = $('dash-claude-list'); l.style.display = l.style.display === 'block' ? 'none' : 'block'; };
+  }
+  b.textContent = items.length ? `🤖 ${items.length} change${items.length===1?'':'s'} by Claude (24h)` : '';
+  const l = $('dash-claude-list');
+  l.innerHTML = items.slice(0,40).map(({p,h}) => histRowHtml(
+    Object.assign({}, h, {f:(p.fileNumber||p.mawb||'—')+' · '+(h.f||''), by:'Claude'}),
+    ` onclick="editProcess('${p.id}')"`)).join('');
+  if(!items.length) l.style.display = 'none';
 }
 
 async function saveProcess(mode, opts){
@@ -2585,6 +2711,11 @@ async function saveProcess(mode, opts){
     p.feeCustoms    = valNum('i_fee_customs');
     p.feeOther      = valNum('i_fee_other');
   }
+
+  p.awbStatus   = val(prefix+'_awb_status');
+  p.awbStatusAt = (existing && (existing.awbStatus||'') === p.awbStatus) ? (existing.awbStatusAt||'') : (p.awbStatus ? new Date().toISOString() : '');
+  p.history     = buildHistory(existing, p);
+  loadAwbAndHistory(prefix, p);
 
   if(isNew) processes.unshift(p);
   else {
@@ -2752,7 +2883,7 @@ function renderTable(){
           <div style="font-size:11px;color:var(--text-hint)">${escapeHtml(p.consignee||'—')}</div>
         </td>
         <td class="route-cell">${escapeHtml(p.origin||'?')} → ${escapeHtml(p.dest||'?')}</td>
-        <td class="mono">${escapeHtml(dateLabel)}</td>
+        <td class="mono">${escapeHtml(dateLabel)}${p.awbStatus?`<div class="awb-mini" title="${escapeHtml(p.awbStatus)}">✈ ${escapeHtml(p.awbStatus)}</div>`:''}</td>
         <td>${statusPill}</td>
         <td>${nextTaskBadge(p)}</td>
         <td>${daysOpenBadge(p)}</td>
@@ -3109,6 +3240,30 @@ function renderDashboard(){
     }
   });
 
+  // ── AWB / Airline status (rotina status-awb grava awbStatus)
+  const DROP_IDX = EXP_CHK_KEYS.indexOf('drop_inst');
+  const FLOWN_RE = /\b(dep|departed|flown|arr|arrived|rcf|nfd|awd|dlv|delivered)\b/i;
+  const ARRIVED_RE = /\b(arr|arrived|rcf|nfd|awd|dlv|delivered)\b/i;
+  openProcesses.forEach(p => {
+    const fn = p.fileNumber || '—';
+    const st = String(p.awbStatus || '');
+    if(/offload|ofld|partial|split|\bdis\b/i.test(st)){
+      alerts.push({type:'danger', icon:'✈️', text:`${fn} — Airline: ${st}`, id: p.id, priority: 1});
+      return;
+    }
+    if(p.mode === 'exp'){
+      const c = (p.checklist||{})['chk_'+DROP_IDX];
+      const dropped = c && (c.done || c.checked);
+      const d = daysDiff(p.departure);
+      if(dropped && d !== null && d <= -1 && !FLOWN_RE.test(st))
+        alerts.push({type:'danger', icon:'✈️', text:`${fn} — departure not confirmed (ETD ${Math.abs(d)}d ago)`, id: p.id, priority: 1});
+    } else {
+      const d = daysDiff(p.eta);
+      if(d !== null && d < 0 && !ARRIVED_RE.test(st))
+        alerts.push({type:'warn', icon:'✈️', text:`${fn} — ETA passed, arrival not confirmed by airline`, id: p.id, priority: 2});
+    }
+  });
+
   // ── (Removido) "Fechado sem revenue" saiu do painel de alertas — é tarefa de
   //     faturamento, não urgência do dia. Não muda ao longo do dia.
 
@@ -3137,6 +3292,7 @@ function renderDashboard(){
 
   const alertCountEl = document.getElementById('dash-alert-count');
   if(alertCountEl) alertCountEl.textContent = finalAlerts.length ? `(${finalAlerts.length})` : '';
+  renderClaudeBadge(alertCountEl);
   if(finalAlerts.length === 0){
     dashAlerts.innerHTML = '<div class="no-alerts">✅ All clear — no alerts right now.</div>';
   } else {
@@ -3811,9 +3967,11 @@ window.addEventListener('DOMContentLoaded',async()=>{
 // Em outros aparelhos nada muda. Diagnóstico: ?debug=1
 // ============================================
 (function(){
-  const VER='tabfix-v5';
+  const VER='tabfix-v6';
   const ua=navigator.userAgent, plat=navigator.platform, tp=navigator.maxTouchPoints||0;
   const isIPad=/iPad|iPhone/.test(ua)||(/Mac/.test(plat)&&tp>1);
+  // No Safari normal o Tab nativo funciona: só intervém no modo "app de tela de início"
+  const isStandalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   const DEBUG=/[?&]debug=1/.test(location.search);
   let box=null;
   function log(m){
@@ -3823,14 +3981,14 @@ window.addEventListener('DOMContentLoaded',async()=>{
   }
   const d=el=>!el||el===document.body?'body':el.tagName.toLowerCase()+(el.id?'#'+el.id:'');
   const SEL='input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea';
-  const fields=()=>[...document.querySelectorAll(SEL)].filter(el=>!el.disabled&&!el.readOnly&&el.tabIndex!==-1&&el.offsetParent!==null&&el.getClientRects().length>0);
+  const fields=(from)=>[...((from&&from.closest&&from.closest('.screen'))||document).querySelectorAll(SEL)].filter(el=>!el.disabled&&!el.readOnly&&el.tabIndex!==-1&&el.offsetParent!==null&&el.getClientRects().length>0);
   const isTab=e=>e.key==='Tab'||e.code==='Tab'||e.keyCode===9;
   let lastField=null, lastPointer=0, lastKeyNav=0, moving=false, shiftHeld=false;
   window.addEventListener('keydown',e=>{if(e.key==='Shift')shiftHeld=true;},true);
   window.addEventListener('keyup',e=>{if(e.key==='Shift')shiftHeld=false;},true);
   window.addEventListener('blur',()=>{shiftHeld=false;});
   function go(from,back){
-    const list=fields(); if(!list.length) return;
+    const list=fields(from); if(!list.length) return;
     let i=list.indexOf(from); if(i===-1) i=back?list.length:-1;
     const next=list[(i+(back?-1:1)+list.length)%list.length];
     moving=true; next.focus(); moving=false;
@@ -3843,7 +4001,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   ['pointerdown','touchstart','mousedown'].forEach(t=>window.addEventListener(t,()=>{lastPointer=Date.now();},true));
   function onKey(e){
     log(e.type+' key='+e.key+' kc='+e.keyCode+' shift='+e.shiftKey+' em='+d(e.target));
-    if(!isIPad||!isTab(e)||e.altKey||e.metaKey||e.ctrlKey) return;
+    if(!isIPad||!isStandalone||!isTab(e)||e.altKey||e.metaKey||e.ctrlKey) return;
     e.preventDefault(); e.stopPropagation();
     if(e.type==='keyup'&&Date.now()-lastKeyNav<250) return; // já tratado no keydown
     go(document.activeElement&&document.activeElement.matches&&document.activeElement.matches(SEL)?document.activeElement:lastField,e.shiftKey);
@@ -3864,9 +4022,9 @@ window.addEventListener('DOMContentLoaded',async()=>{
     const t=e.target;
     log('focusin '+d(t)+(Date.now()-lastPointer<800?' (toque)':' (teclado)'));
     if(!t.matches||!t.matches(SEL)) return;
-    if(isIPad&&!moving&&lastField&&t!==lastField&&Date.now()-lastPointer>800&&Date.now()-lastKeyNav>250){
+    if(isIPad&&isStandalone&&!moving&&lastField&&t!==lastField&&Date.now()-lastPointer>800&&Date.now()-lastKeyNav>250){
       // salto feito pelo iPad sem toque: segue a ordem do formulário
-      const list=fields(), a=list.indexOf(lastField), b=list.indexOf(t);
+      const list=fields(lastField), a=list.indexOf(lastField), b=list.indexOf(t);
       const want=a>-1?(a+(shiftHeld?-1:1)+list.length)%list.length:-1;
       if(a>-1&&b!==want){ const from=lastField; setTimeout(()=>go(from,shiftHeld),0); return; }
     }
