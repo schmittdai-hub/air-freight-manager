@@ -2626,6 +2626,36 @@ function renderClaudeBadge(anchor){
   if(!items.length) l.style.display = 'none';
 }
 
+// Usado pelas rotinas do Claude (navegador do app):
+//   await afmClaudeUpdate('176-69835091', {awbStatus:'DEP MIA 11/26 01:25 EK9942'})
+// Procura pelo MAWB (só dígitos) ou File #, grava só o que mudou, registra no histórico como Claude e salva no Supabase.
+async function afmClaudeUpdate(ref, changes){
+  const digits = String(ref||'').replace(/\D/g,'');
+  const p = (processes||[]).find(x =>
+    (digits.length >= 8 && String(x.mawb||'').replace(/\D/g,'') === digits) ||
+    String(x.fileNumber||'').trim().toUpperCase() === String(ref||'').trim().toUpperCase());
+  if(!p) return {ok:false, error:'process not found: '+ref};
+  const now = new Date().toISOString(), done = [];
+  p.history = Array.isArray(p.history) ? p.history : [];
+  Object.keys(changes||{}).forEach(k => {
+    if(k === 'history' || k === 'id' || k === 'key' || k === 'mode') return;
+    const a = histNorm(p[k]), b = histNorm(changes[k]);
+    if(a === b) return;
+    p.history.push({at:now, by:'Claude', f:HIST_FIELDS[k]||k, from:histCut(a), to:histCut(b)});
+    p[k] = changes[k];
+    done.push(k);
+  });
+  if('awbStatus' in (changes||{})) p.awbStatusAt = now;
+  if(!done.length && !('awbStatus' in (changes||{}))) return {ok:true, changed:[], file:p.fileNumber};
+  p.history = p.history.slice(-300);
+  p.updatedAt = now;
+  await saveProcessCloud(p);
+  saveLocal();
+  if(typeof renderDashboard === 'function') try{ renderDashboard(); }catch(_){}
+  return {ok:true, changed:done, file:p.fileNumber};
+}
+window.afmClaudeUpdate = afmClaudeUpdate;
+
 async function saveProcess(mode, opts){
   opts = opts || {}; // {silent: no toast (auto-save), close: return to list after saving}
   // Safe field readers — return '' or 0 if element doesn't exist in this form
