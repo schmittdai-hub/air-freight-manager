@@ -825,6 +825,43 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
 .quote-sent-row .field{flex:1;min-width:220px;}
 .quote-hint{font-size:11px;color:var(--text-hint);align-self:center;}
 .hist-src{color:var(--text-hint);font-size:11px;}
+
+/* ── Quotes Report ── */
+.qr-actions{display:flex;gap:8px;}
+.qr-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;}
+.qr-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.qr-chip{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(255,255,255,.7);color:var(--text-muted);font-size:13px;cursor:pointer;}
+.qr-chip.on{background:linear-gradient(135deg,#8494FF,#A68CFF);color:#fff;border-color:transparent;}
+.qr-in{min-height:38px;padding:6px 12px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(255,255,255,.8);font-size:14px;color:var(--text);max-width:260px;}
+.qr-card{margin-bottom:16px;}
+.qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.qr-grid .qr-card{margin-bottom:0;}
+.qr-grid + .qr-card{margin-top:16px;}
+.qr-ins{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45;color:var(--text);}
+.qr-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);margin:0 4px 10px;align-items:center;}
+.qr-legend i,.qr-bt-bar i{display:inline-block;}
+.qr-legend i{width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+.qr-legend-n{margin-left:auto;color:var(--text-hint);}
+.qr-legend .c,.qr-bt-bar .c{background:linear-gradient(90deg,#7ADDBB,#7FCBEB);}
+.qr-legend .l,.qr-bt-bar .l{background:#F7B7C8;}
+.qr-legend .p,.qr-bt-bar .p{background:#D7DCFF;}
+.qr-bt{display:flex;flex-direction:column;gap:7px;}
+.qr-bt-row{display:grid;grid-template-columns:minmax(80px,150px) 1fr 34px 42px;gap:10px;align-items:center;font-size:13px;}
+.qr-bt-k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
+.qr-bt-bar{display:flex;height:12px;border-radius:6px;background:rgba(230,228,242,.6);overflow:hidden;}
+.qr-bt-bar i{height:100%;}
+.qr-bt-n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;}
+.qr-bt-r{text-align:right;color:var(--text-muted);font-variant-numeric:tabular-nums;}
+.qr-tbl-wrap{overflow-x:auto;}
+.qr-tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.qr-tbl th{text-align:left;font-size:11px;font-weight:600;color:var(--text-hint);padding:6px 8px;border-bottom:1px solid var(--glass-border);white-space:nowrap;}
+.qr-tbl td{padding:8px;border-bottom:1px solid rgba(220,218,235,.5);white-space:nowrap;}
+.qr-tbl tbody tr{cursor:pointer;} .qr-tbl tbody tr:hover{background:rgba(255,255,255,.7);}
+.qr-dg{color:#B4232F;font-size:11px;}
+.qr-empty{padding:14px;text-align:center;color:var(--text-hint);font-size:13px;}
+.qr-foot{margin:6px 4px 24px;line-height:1.5;}
+.dx-stat.qr-link{cursor:pointer;}
+@media (max-width:1023px){.qr-grid{grid-template-columns:1fr;}.qr-stats{grid-template-columns:repeat(2,1fr);}}
 </style>
 </head>
 <body>
@@ -839,6 +876,7 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
   <div class="nav-tabs">
     <button class="nav-tab dash" id="tab-dash" onclick="showScreen('dash')" aria-label="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span class="nl">Dashboard</span></button>
     <button class="nav-tab active" id="tab-list" onclick="showScreen('list')" aria-label="All processes"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span class="nl">Processes</span></button>
+    <button class="nav-tab" id="tab-quotes" onclick="showScreen('quotes')" aria-label="Quotes report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nl">Quotes</span></button>
     <button class="nav-tab" id="tab-exp-new" onclick="newProcess('exp')" aria-label="New export"><svg viewBox="0 0 24 24"><path d="M2 16l20-7-4-3-6 2-5-4-2 1 3 5-4 1-2-1-1 1z"/><path d="M3 21h18"/></svg><span class="nl">New Export</span></button>
     <button class="nav-tab imp" id="tab-imp-new" onclick="newProcess('imp')" aria-label="New import"><svg viewBox="0 0 24 24"><path d="M2 9l4 4 14 3 2-2-4-3-5-1-4-6H7l1 6-4-1z"/><path d="M3 21h18"/></svg><span class="nl">New Import</span></button>
     <button class="nav-tab" id="tab-companies" onclick="openCompanies()" aria-label="Companies"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg><span class="nl">Companies</span></button>
@@ -918,6 +956,7 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
 </div>
 
 </div>
+<div class="screen" id="screen-quotes" style="display:none"><div id="qr-root"></div></div>
 <div class="screen active" id="screen-list" style="display:block">
   <div id="migrate-banner" class="migrate-banner" style="display:none">
     <span class="migrate-banner-text">⚠️ <strong>Local data found!</strong> You have processes saved in this browser that haven't been migrated to the cloud yet.</span>
@@ -2074,6 +2113,8 @@ function rowToProcess(r){
     awbStatusAt:   src.awbStatusAt || src.awb_status_at || '',
     driveLink:     src.driveLink   || src.drive_link || '',
     quoteSent:     src.quoteSent   || src.quote_sent || '',
+    wasQuote:      src.wasQuote    || src.was_quote  || ((r.status||src.status||'').toUpperCase()==='QUOTE' ? 'yes' : ''),
+    quoteDecidedAt:src.quoteDecidedAt || src.quote_decided_at || '',
     history:       Array.isArray(src.history) ? src.history : [],
     shipper:       src.shipper     || '',
     shipperAddress:src.shipperAddress || src.shipper_address || '',
@@ -2156,6 +2197,8 @@ function processToRow(p) {
   data['awb_status_at'] = p.awbStatusAt || '';
   data['drive_link'] = p.driveLink || '';
   data['quote_sent'] = p.quoteSent || '';
+  data['was_quote'] = p.wasQuote || '';
+  data['quote_decided_at'] = p.quoteDecidedAt || '';
   data['history'] = Array.isArray(p.history) ? p.history : [];
   data[pfx + 'shipper'] = p.shipper || '';
   data[pfx + 'shipper_address'] = p.shipperAddress || '';
@@ -2392,6 +2435,7 @@ function showScreen(s){
   }
   if(s==='list'){$('tab-list').classList.add('active');renderTable();}
   else if(s==='dash'){$('tab-dash').classList.add('active');renderDashboard();}
+  else if(s==='quotes'){$('tab-quotes').classList.add('active');renderQuotesReport();}
   else if(s==='exp'){$('tab-exp-new').classList.add('active');}
   else if(s==='imp'){$('tab-imp-new').classList.add('active');}
   window.scrollTo(0,0);
@@ -3031,7 +3075,7 @@ const HIST_FIELDS = {
   eta:'ETA', lastFreeDay:'Last Free Day', cassWeight:'CASS Weight', chargeable:'Chargeable', airfreightCost:'Airfreight Cost',
   puDate:'Pick-up Date', puFrom:'Pick-up From', transferDate:'Transfer Date', trucker:'Trucker', cfs:'CFS', inlandCost:'Inland Cost',
   cfsCost:'CFS Cost', declaredValue:'Declared Value', htsCode:'HTS Code', aesItn:'AES ITN', lv:'Low Value', dg:'DG',
-  security:'Shipper Security', awbStatus:'Airline Status', driveLink:'Drive Folder', quoteSent:'Quote Sent', customsBroker:'Customs Broker', incoterm:'Incoterm', ies:'IES',
+  security:'Shipper Security', awbStatus:'Airline Status', driveLink:'Drive Folder', quoteSent:'Quote Sent', status:'Status', customsBroker:'Customs Broker', incoterm:'Incoterm', ies:'IES',
   feeCfs:'Fee CFS', feeAirline:'Fee Airline', feeStorage:'Fee Storage', feeWaiting:'Fee Waiting', feeCustoms:'Fee Customs',
   feeOther:'Fee Other', comments:'Comments', agentUpdate:'Latest Update to Agent', revenue:'Revenue', profit:'Profit'
 };
@@ -3192,6 +3236,7 @@ async function afmRefresh(){
     const list = $('screen-list'), dash = $('screen-dash');
     if(list && list.style.display==='block') renderTable();
     if(dash && dash.style.display==='block') renderDashboard();
+    const qrs = $('screen-quotes'); if(qrs && qrs.style.display==='block') renderQuotesReport();
   }catch(e){ console.warn('refresh failed', e); }
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') afmRefresh(); });
@@ -3336,7 +3381,7 @@ function renderDashboard(){
     <div class="dx-stat" onclick="showScreen('list')"><span class="dx-stat-ico g1">✈</span><div><b>${active.filter(p=>p.mode==='exp').length}</b><small>Active exports</small></div></div>
     <div class="dx-stat" onclick="showScreen('list')"><span class="dx-stat-ico g2">🛬</span><div><b>${active.filter(p=>p.mode==='imp').length}</b><small>Active imports</small></div></div>
     <div class="dx-stat"><span class="dx-stat-ico g3">⏸</span><div><b>${onHold.length}</b><small>On hold</small></div></div>
-    <div class="dx-stat"><span class="dx-stat-ico g4">💬</span><div><b>${quotes.length}</b><small>Open quotes</small></div></div>
+    <div class="dx-stat qr-link" onclick="showScreen('quotes')" title="Quotes report"><span class="dx-stat-ico g4">💬</span><div><b>${quotes.length}</b><small>Open quotes</small></div></div>
   </div>
   <div class="dx-grid">
     <section class="dx-card dx-today">
@@ -3360,6 +3405,293 @@ function renderDashboard(){
   }
 }
 
+// Guarda que o processo foi quote (para o Quotes Report saber o que converteu depois)
+function qrMarkQuote(p, old){
+  const was = old && (old.wasQuote || String(old.status||'').toUpperCase()==='QUOTE');
+  if(was || String(p.status||'').toUpperCase()==='QUOTE') p.wasQuote = 'yes';
+  p.quoteDecidedAt = (old && old.quoteDecidedAt) || p.quoteDecidedAt || '';
+  if(old && String(old.status||'').toUpperCase()==='QUOTE' && String(p.status||'').toUpperCase()!=='QUOTE' && !p.quoteDecidedAt) p.quoteDecidedAt = new Date().toISOString();
+}
+
+// ============================================
+// QUOTES REPORT — analytical report (EN) of quotes sent, converted / not converted and cargo profile
+// ============================================
+// A process counts as a quote if: status QUOTE, or was_quote flag (set when it leaves QUOTE),
+// or "Quote sent" date filled, or a history entry moving the status from/to QUOTE.
+const QR = { preset:'90d', from:'', to:'', mode:'all', agent:'all', lastRows:[] };
+const QR_WEIGHT_BANDS = [
+  {k:'<45',      min:0,    max:45},
+  {k:'45–99',    min:45,   max:100},
+  {k:'100–299',  min:100,  max:300},
+  {k:'300–499',  min:300,  max:500},
+  {k:'500–999',  min:500,  max:1000},
+  {k:'1,000+',   min:1000, max:Infinity}
+];
+function qrIsQuote(p){
+  const st = String(p.status||'').toUpperCase();
+  if(st === 'QUOTE' || p.wasQuote || String(p.quoteSent||'').trim()) return true;
+  return (p.history||[]).some(h => /^status$/i.test(h.f||'') && (/^QUOTE$/i.test(h.from||'') || /^QUOTE$/i.test(h.to||'')));
+}
+// Shipment evidence = something only a real (nominated) shipment has
+function qrHasShipment(p){
+  if(String(p.mawb||'').replace(/\D/g,'').length >= 8) return true;
+  if(String(p.departure||'').trim() && p.mode === 'exp') return true;
+  if(parseUSD(p.revenue) > 0) return true;
+  const c = p.checklist || {};
+  return Object.keys(c).some(k => k !== 'chk_0' && c[k] && (c[k].done || c[k].checked));
+}
+function qrOutcome(p){
+  const st = String(p.status||'').toUpperCase();
+  if(st === 'QUOTE') return isQuoteAnswered(p) ? 'pending' : 'unanswered';
+  if(st === 'CANCELLED') return 'lost';
+  if(st === 'CLOSED') return qrHasShipment(p) ? 'converted' : 'lost';
+  return 'converted';
+}
+function qrDims(p){
+  let pcs = 0, kg = 0, cbm = 0, maxL = 0, maxH = 0, anyDims = false;
+  (p.volumes||[]).forEach(v => {
+    const n = num(v.pcs) || 0;
+    let L = num(v.lcm), W = num(v.wcm), H = num(v.hcm);
+    if(!(L&&W&&H) && num(v.lin) && num(v.win) && num(v.hin)){ L = num(v.lin)*2.54; W = num(v.win)*2.54; H = num(v.hin)*2.54; }
+    let w = num(v.wkg); if(!w && num(v.wlbs)) w = num(v.wlbs)/2.20462;
+    pcs += n; kg += w;
+    if(L && W && H){ anyDims = true; cbm += (n||1)*L*W*H/1e6; maxL = Math.max(maxL, L, W); maxH = Math.max(maxH, H); }
+  });
+  if(!kg) kg = num(p.cassWeight);
+  const volWt = cbm*166.67;
+  let chg = num(p.chargeable) || roundIATA(Math.max(kg, volWt));
+  let size = '—';
+  if(anyDims){
+    if(maxH > 160 || maxL > 300) size = 'Oversize';           // main deck / CAO territory
+    else if(maxH > 120 || maxL > 200) size = 'Large';         // widebody lower deck
+    else size = 'Standard';
+  }
+  return {pcs, kg, cbm, volWt, chg, maxL, maxH, size, anyDims};
+}
+function qrClient(p){ return String(p.agent||'').trim() || (p.mode==='exp' ? p.shipper : p.consignee) || '—'; }
+function qrRefDate(p){
+  return parseDate(String(p.quoteSent||'').trim()) || parseDateSafe(p.createdAt) || null;
+}
+function qrRange(){
+  const t = new Date(); t.setHours(23,59,59,999);
+  const d0 = n => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-n); return d; };
+  switch(QR.preset){
+    case 'month': return {from:new Date(t.getFullYear(), t.getMonth(), 1), to:t};
+    case 'lastmonth': return {from:new Date(t.getFullYear(), t.getMonth()-1, 1), to:new Date(t.getFullYear(), t.getMonth(), 0, 23,59,59)};
+    case '30d': return {from:d0(29), to:t};
+    case '90d': return {from:d0(89), to:t};
+    case 'ytd': return {from:new Date(t.getFullYear(),0,1), to:t};
+    case 'all': return {from:new Date(2000,0,1), to:t};
+    case 'custom': {
+      const f = parseDate(QR.from) || d0(89), e = parseDate(QR.to) || t; e.setHours(23,59,59,999);
+      return {from:f, to:e};
+    }
+  }
+  return {from:d0(89), to:t};
+}
+function qrCollect(){
+  const r = qrRange();
+  const rows = (processes||[]).filter(qrIsQuote).map(p => {
+    const d = qrRefDate(p);
+    return Object.assign({p, date:d, outcome:qrOutcome(p), client:qrClient(p), dg:p.dg==='dg'}, qrDims(p));
+  }).filter(x => x.date && x.date >= r.from && x.date <= r.to)
+    .filter(x => QR.mode === 'all' || x.p.mode === QR.mode)
+    .filter(x => QR.agent === 'all' || x.client === QR.agent);
+  rows.sort((a,b) => b.date - a.date);
+  return {rows, range:r};
+}
+function qrStats(rows){
+  const c = o => rows.filter(x => x.outcome === o).length;
+  const converted = c('converted'), lost = c('lost'), pending = c('pending'), unanswered = c('unanswered');
+  const sent = converted + lost + pending;   // requested but never answered don't count as sent
+  const decided = converted + lost;
+  return {total:rows.length, sent, converted, lost, pending, unanswered, decided,
+    winRate: decided ? converted/decided : null, convOfSent: sent ? converted/sent : null};
+}
+function qrGroup(rows, keyFn, order){
+  const m = new Map();
+  rows.forEach(x => { const k = keyFn(x); if(k == null) return; if(!m.has(k)) m.set(k, []); m.get(k).push(x); });
+  let arr = [...m.entries()].map(([k, list]) => Object.assign({k, list}, qrStats(list)));
+  if(order) arr.sort((a,b) => order.indexOf(a.k) - order.indexOf(b.k));
+  else arr.sort((a,b) => b.total - a.total);
+  return arr;
+}
+const qrPct = v => v == null ? '—' : Math.round(v*100)+'%';
+const qrKg  = v => v ? Math.round(v).toLocaleString('en-US')+' kg' : '—';
+function qrBand(chg){ if(!chg) return null; const b = QR_WEIGHT_BANDS.find(b => chg >= b.min && chg < b.max); return b ? b.k : null; }
+function qrMedian(a){ a = a.filter(Boolean).sort((x,y)=>x-y); if(!a.length) return 0; const m = Math.floor(a.length/2); return a.length%2 ? a[m] : (a[m-1]+a[m])/2; }
+
+function qrAnalysis(rows){
+  const s = qrStats(rows);
+  const withW = rows.filter(x => x.chg);
+  const bands = qrGroup(withW, x => qrBand(x.chg), QR_WEIGHT_BANDS.map(b=>b.k));
+  const dgG = qrGroup(rows, x => x.dg ? 'DG' : 'Non-DG', ['Non-DG','DG']);
+  const dgSub = qrGroup(rows.filter(x=>x.dg), x => String(x.p.dgType||'pax').toLowerCase()==='cao' ? 'CAO' : 'PAX');
+  const sizeG = qrGroup(rows.filter(x=>x.anyDims), x => x.size, ['Standard','Large','Oversize']);
+  const modeG = qrGroup(rows, x => x.p.mode==='exp' ? 'Export' : 'Import', ['Export','Import']);
+  const lanes = qrGroup(rows.filter(x => x.p.origin || x.p.dest), x => (x.p.origin||'?')+' → '+(x.p.dest||'?')).slice(0,8);
+  const clients = qrGroup(rows, x => x.client).slice(0,10);
+  const pcsBand = qrGroup(rows.filter(x=>x.pcs), x => x.pcs===1?'1 pc':x.pcs<=5?'2–5 pcs':x.pcs<=10?'6–10 pcs':'11+ pcs', ['1 pc','2–5 pcs','6–10 pcs','11+ pcs']);
+  const medChg = qrMedian(withW.map(x=>x.chg));
+  const avgChg = withW.length ? withW.reduce((a,x)=>a+x.chg,0)/withW.length : 0;
+  const totChg = withW.reduce((a,x)=>a+x.chg,0);
+  const convChg = withW.filter(x=>x.outcome==='converted').reduce((a,x)=>a+x.chg,0);
+  const volumetric = withW.filter(x => x.volWt > x.kg && x.kg).length;
+  return {s, bands, dgG, dgSub, sizeG, modeG, lanes, clients, pcsBand, medChg, avgChg, totChg, convChg, volumetric, withW:withW.length};
+}
+// Plain-English findings, written from the numbers
+function qrInsights(a){
+  const out = [], s = a.s;
+  if(!s.total) return ['No quotes in the selected period.'];
+  out.push(`${s.total} quote request${s.total===1?'':'s'} in the period; ${s.sent} sent to the agent/customer` +
+    (s.unanswered ? ` (${s.unanswered} still not quoted)` : '') + '.');
+  if(s.decided) out.push(`Win rate on decided quotes: ${qrPct(s.winRate)} (${s.converted} converted vs ${s.lost} not converted)` +
+    (s.pending ? `; ${s.pending} still awaiting a reply.` : '.'));
+  else if(s.pending) out.push(`No quote decided yet: ${s.pending} awaiting a reply.`);
+  const topBand = [...a.bands].sort((x,y)=>y.total-x.total)[0];
+  if(topBand) out.push(`Most quoted weight range: ${topBand.k} kg chargeable (${topBand.total} of ${a.withW} quotes with weight, ${qrPct(topBand.total/a.withW)}). Median chargeable weight: ${qrKg(a.medChg)}.`);
+  const dg = a.dgG.find(g=>g.k==='DG'), nd = a.dgG.find(g=>g.k==='Non-DG');
+  if(dg) out.push(`Dangerous goods: ${dg.total} quote${dg.total===1?'':'s'} (${qrPct(dg.total/s.total)} of the mix)` +
+    (dg.decided && nd && nd.decided ? `; DG win rate ${qrPct(dg.winRate)} vs ${qrPct(nd.winRate)} for non-DG.` : '.'));
+  else out.push('No DG quotes in the period — all general cargo.');
+  const ov = a.sizeG.find(g=>g.k==='Oversize');
+  if(ov) out.push(`${ov.total} oversize quote${ov.total===1?'':'s'} (height > 160 cm or length > 300 cm — main deck / airline acceptance needed)` + (ov.decided ? `, win rate ${qrPct(ov.winRate)}.` : '.'));
+  if(a.volumetric && a.withW) out.push(`${a.volumetric} of ${a.withW} quotes (${qrPct(a.volumetric/a.withW)}) were charged on volume weight — light, bulky cargo.`);
+  const decidedBands = a.bands.filter(b => b.decided >= 2);
+  if(decidedBands.length >= 2){
+    const best = [...decidedBands].sort((x,y)=>y.winRate-x.winRate)[0], worst = [...decidedBands].sort((x,y)=>x.winRate-y.winRate)[0];
+    if(best.k !== worst.k && best.winRate !== worst.winRate) out.push(`Strongest conversion in ${best.k} kg (${qrPct(best.winRate)}); weakest in ${worst.k} kg (${qrPct(worst.winRate)}).`);
+  }
+  const topLane = a.lanes[0]; if(topLane && topLane.total > 1) out.push(`Top lane: ${topLane.k} (${topLane.total} quotes, ${qrPct(topLane.winRate)} win rate).`);
+  const topClient = a.clients[0]; if(topClient && topClient.total > 1) out.push(`Most active requester: ${topClient.k} (${topClient.total} quotes, ${topClient.converted} converted).`);
+  if(a.totChg) out.push(`Chargeable weight quoted: ${qrKg(a.totChg)}; converted into shipments: ${qrKg(a.convChg)} (${qrPct(a.convChg/a.totChg)}).`);
+  return out;
+}
+const QR_OUT_LABEL = {converted:'Converted', lost:'Not converted', pending:'Awaiting reply', unanswered:'Not quoted yet'};
+
+function qrBarTable(title, groups, note){
+  if(!groups.length) return `<section class="dx-card qr-card"><div class="dx-card-h"><h2>${title}</h2></div><div class="qr-empty">No data</div></section>`;
+  const max = Math.max(1, ...groups.map(g=>g.total));
+  return `<section class="dx-card qr-card"><div class="dx-card-h"><h2>${title}</h2>${note?`<small>${note}</small>`:''}</div>
+    <div class="qr-bt">${groups.map(g => `<div class="qr-bt-row">
+      <span class="qr-bt-k" title="${escapeHtml(g.k)}">${escapeHtml(g.k)}</span>
+      <span class="qr-bt-bar"><i class="c" style="width:${g.converted/max*100}%"></i><i class="l" style="width:${g.lost/max*100}%"></i><i class="p" style="width:${(g.pending+g.unanswered)/max*100}%"></i></span>
+      <span class="qr-bt-n">${g.total}</span><span class="qr-bt-r">${qrPct(g.winRate)}</span></div>`).join('')}
+    </div></section>`;
+}
+function renderQuotesReport(){
+  const root = $('qr-root'); if(!root) return;
+  const {rows, range} = qrCollect(); QR.lastRows = rows;
+  const a = qrAnalysis(rows), s = a.s;
+  const allClients = [...new Set((processes||[]).filter(qrIsQuote).map(qrClient))].sort((x,y)=>x.localeCompare(y));
+  const presets = [['month','This month'],['lastmonth','Last month'],['30d','30 days'],['90d','90 days'],['ytd','Year to date'],['all','All'],['custom','Custom']];
+  const tbl = list => list.length ? `<div class="qr-tbl-wrap"><table class="qr-tbl"><thead><tr><th>Date</th><th>Type</th><th>Client / agent</th><th>Route</th><th>Pcs</th><th>Chg. wt</th><th>Size</th><th>DG</th><th>Status</th></tr></thead><tbody>
+    ${list.map(x => `<tr onclick="editProcess('${x.p.id}')"><td>${fmtDate(x.date)}</td><td><span class="dx-mode ${x.p.mode}">${x.p.mode==='exp'?'EXP':'IMP'}</span></td>
+      <td>${escapeHtml(x.client)}</td><td>${escapeHtml((x.p.origin||'?')+' → '+(x.p.dest||'?'))}</td><td>${x.pcs||'—'}</td><td>${qrKg(x.chg)}</td><td>${x.size}</td>
+      <td>${x.dg?'<b class="qr-dg">DG'+(String(x.p.dgType).toLowerCase()==='cao'?' CAO':'')+'</b>':'—'}</td><td>${escapeHtml(x.p.status||'')}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="qr-empty">None</div>';
+  const fmtR = d => d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  root.innerHTML = `
+  <header class="dx-head"><div><div class="dx-hello">Quotes Report</div>
+    <div class="dx-date">${QR.preset==='all'?'All time':fmtR(range.from)+' – '+fmtR(range.to)} · by quote sent date (or request date)</div></div>
+    <div class="qr-actions"><button class="btn" onclick="qrExportPDF()">↓ PDF</button><button class="btn" onclick="qrExportExcel()">↓ Excel</button></div></header>
+  <div class="qr-filters">
+    <div class="qr-chips">${presets.map(([k,l])=>`<button class="qr-chip${QR.preset===k?' on':''}" onclick="qrSet('preset','${k}')">${l}</button>`).join('')}</div>
+    ${QR.preset==='custom'?`<input class="qr-in" id="qr-from" placeholder="From MM/DD/YYYY" value="${escapeHtml(QR.from)}" onchange="qrSet('from',this.value)"><input class="qr-in" id="qr-to" placeholder="To MM/DD/YYYY" value="${escapeHtml(QR.to)}" onchange="qrSet('to',this.value)">`:''}
+    <select class="qr-in" onchange="qrSet('mode',this.value)"><option value="all"${QR.mode==='all'?' selected':''}>Export + Import</option><option value="exp"${QR.mode==='exp'?' selected':''}>Export</option><option value="imp"${QR.mode==='imp'?' selected':''}>Import</option></select>
+    <select class="qr-in" onchange="qrSet('agent',this.value)"><option value="all">All clients / agents</option>${allClients.map(c=>`<option${QR.agent===c?' selected':''}>${escapeHtml(c)}</option>`).join('')}</select>
+  </div>
+  <div class="dx-stats qr-stats">
+    <div class="dx-stat"><span class="dx-stat-ico g1">💬</span><div><b>${s.sent}</b><small>Quotes sent${s.unanswered?` · +${s.unanswered} not quoted`:''}</small></div></div>
+    <div class="dx-stat"><span class="dx-stat-ico g4">✓</span><div><b>${s.converted}</b><small>Converted</small></div></div>
+    <div class="dx-stat"><span class="dx-stat-ico g3">✗</span><div><b>${s.lost}</b><small>Not converted</small></div></div>
+    <div class="dx-stat"><span class="dx-stat-ico g2">%</span><div><b>${qrPct(s.winRate)}</b><small>Win rate · ${s.pending} awaiting</small></div></div>
+  </div>
+  <section class="dx-card qr-card"><div class="dx-card-h"><h2>Key findings</h2><small>auto-generated</small></div>
+    <ul class="qr-ins">${qrInsights(a).map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul></section>
+  <div class="qr-legend"><span><i class="c"></i>Converted</span><span><i class="l"></i>Not converted</span><span><i class="p"></i>Open</span><span class="qr-legend-n">count · win rate</span></div>
+  <div class="qr-grid">
+    ${qrBarTable('Chargeable weight (kg)', a.bands, a.withW?`median ${qrKg(a.medChg)}`:'')}
+    ${qrBarTable('Dangerous goods', a.dgG.concat(a.dgSub.map(g=>Object.assign({},g,{k:'↳ DG '+g.k}))))}
+    ${qrBarTable('Cargo size', a.sizeG, 'by largest piece')}
+    ${qrBarTable('Pieces', a.pcsBand)}
+    ${qrBarTable('Export vs import', a.modeG)}
+    ${qrBarTable('Top lanes', a.lanes)}
+  </div>
+  ${qrBarTable('Clients / agents', a.clients)}
+  <section class="dx-card qr-card"><div class="dx-card-h"><h2>✓ Converted</h2><small>${s.converted}</small></div>${tbl(rows.filter(x=>x.outcome==='converted'))}</section>
+  <section class="dx-card qr-card"><div class="dx-card-h"><h2>✗ Not converted</h2><small>${s.lost}</small></div>${tbl(rows.filter(x=>x.outcome==='lost'))}</section>
+  <section class="dx-card qr-card"><div class="dx-card-h"><h2>⏳ Open</h2><small>${s.pending} awaiting reply · ${s.unanswered} not quoted yet</small></div>${tbl(rows.filter(x=>x.outcome==='pending'||x.outcome==='unanswered'))}</section>
+  <div class="dx-foot qr-foot">Converted = quote became a shipment (status moved on from QUOTE, or closed with MAWB/checklist/revenue). Not converted = cancelled, or closed with no shipment. Size: Standard ≤ 120 cm high and ≤ 200 cm long; Large up to 160 × 300 cm; Oversize above that. Chargeable weight at 1:6000 (166.67 kg/m³). Quotes that left QUOTE before 12/04/2026 are only counted if they have a Quote sent date.</div>`;
+}
+function qrSet(k, v){ QR[k] = v; renderQuotesReport(); }
+
+function qrReportTitle(range){
+  const f = d => fmtDate(d);
+  return QR.preset==='all' ? 'All time' : f(range.from)+' – '+f(range.to);
+}
+async function qrExportExcel(){
+  const {rows, range} = qrCollect(), a = qrAnalysis(rows);
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Summary'), wd = wb.addWorksheet('Quotes');
+  ws.addRow(['Seacoast Logistics — Quotes Report']).font = {bold:true, size:14};
+  ws.addRow(['Period', qrReportTitle(range)]);
+  ws.addRow(['Filter', (QR.mode==='all'?'Export + Import':QR.mode==='exp'?'Export':'Import') + (QR.agent!=='all'?' · '+QR.agent:'')]);
+  ws.addRow([]);
+  [['Quote requests',a.s.total],['Quotes sent',a.s.sent],['Converted',a.s.converted],['Not converted',a.s.lost],['Awaiting reply',a.s.pending],['Not quoted yet',a.s.unanswered],['Win rate (decided)',qrPct(a.s.winRate)],['Median chargeable weight (kg)',Math.round(a.medChg)]].forEach(r => ws.addRow(r));
+  ws.addRow([]); ws.addRow(['Key findings']).font = {bold:true};
+  qrInsights(a).forEach(t => ws.addRow(['• '+t]));
+  const grp = (title, g) => { ws.addRow([]); const h = ws.addRow([title,'Quotes','Converted','Not converted','Open','Win rate']); h.font={bold:true};
+    g.forEach(x => ws.addRow([x.k, x.total, x.converted, x.lost, x.pending+x.unanswered, qrPct(x.winRate)])); };
+  grp('Chargeable weight (kg)', a.bands); grp('Dangerous goods', a.dgG.concat(a.dgSub.map(g=>Object.assign({},g,{k:'DG '+g.k}))));
+  grp('Cargo size', a.sizeG); grp('Pieces', a.pcsBand); grp('Export vs import', a.modeG); grp('Top lanes', a.lanes); grp('Clients / agents', a.clients);
+  ws.getColumn(1).width = 46; [2,3,4,5,6].forEach(i => ws.getColumn(i).width = 14);
+  wd.addRow(['Date','Type','File #','MAWB','Client / agent','Shipper','Consignee','Origin','Destination','Pieces','Gross kg','Chargeable kg','Max length cm','Max height cm','Size','DG','DG type','Status','Outcome']).font = {bold:true};
+  rows.forEach(x => wd.addRow([fmtDate(x.date), x.p.mode==='exp'?'Export':'Import', x.p.fileNumber||'', x.p.mawb||'', x.client, x.p.shipper||'', x.p.consignee||'', x.p.origin||'', x.p.dest||'',
+    x.pcs||'', x.kg?+x.kg.toFixed(1):'', x.chg?+x.chg.toFixed(1):'', x.maxL?Math.round(x.maxL):'', x.maxH?Math.round(x.maxH):'', x.size, x.dg?'DG':'Non-DG', x.dg?String(x.p.dgType||'').toUpperCase():'', x.p.status||'', QR_OUT_LABEL[x.outcome]]));
+  wd.columns.forEach(c => c.width = 14); wd.getColumn(5).width = 28;
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob);
+  link.download = 'Quotes Report '+qrReportTitle(range).replace(/\//g,'-').replace(/ – /,' to ')+'.xlsx'; link.click();
+}
+// jsPDF (helvetica) só tem Latin-1: troca setas/travessões
+function qrPdfTxt(v){ return String(v==null?'':v).replace(/→/g,'>').replace(/[–—]/g,'-').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/↳\s*/g,'  ').replace(/[^\x00-\xFF]/g,''); }
+function qrExportPDF(){
+  const {rows, range} = qrCollect(), a = qrAnalysis(rows);
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({unit:'pt', format:'letter'});
+  const W = doc.internal.pageSize.getWidth(); let y = 48;
+  doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.text('Quotes Report', 40, y);
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(110);
+  doc.text(qrPdfTxt('Seacoast Logistics · Air Freight · '+qrReportTitle(range)+' · '+(QR.mode==='all'?'Export + Import':QR.mode==='exp'?'Export':'Import')+(QR.agent!=='all'?' · '+QR.agent:'')), 40, y+=16);
+  doc.setTextColor(0); y += 22;
+  const kpis = [['Quotes sent',a.s.sent],['Converted',a.s.converted],['Not converted',a.s.lost],['Win rate',qrPct(a.s.winRate)],['Awaiting',a.s.pending]];
+  const bw = (W-80)/kpis.length;
+  kpis.forEach((k,i) => { const x = 40+i*bw; doc.setFillColor(243,242,252); doc.roundedRect(x+2, y, bw-4, 46, 8, 8, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.text(String(k[1]), x+12, y+22); doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(110); doc.text(k[0], x+12, y+37); doc.setTextColor(0); });
+  y += 66;
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('Key findings', 40, y); y += 6;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+  qrInsights(a).forEach(t => { const lines = doc.splitTextToSize(qrPdfTxt('- '+t), W-80); y += 4; doc.text(lines, 40, y+10); y += lines.length*12; });
+  y += 10;
+  const grp = (title, g) => {
+    doc.autoTable({startY:y, head:[[title,'Quotes','Converted','Not conv.','Open','Win rate']], body:g.map(x=>[qrPdfTxt(x.k),x.total,x.converted,x.lost,x.pending+x.unanswered,qrPct(x.winRate)]),
+      theme:'grid', styles:{fontSize:8.5, cellPadding:4}, headStyles:{fillColor:[132,148,255]}, margin:{left:40,right:40}, columnStyles:{0:{cellWidth:190}}});
+    y = doc.lastAutoTable.finalY + 14;
+  };
+  grp('Chargeable weight (kg)', a.bands); grp('Dangerous goods', a.dgG.concat(a.dgSub.map(g=>Object.assign({},g,{k:'DG '+g.k}))));
+  grp('Cargo size (largest piece)', a.sizeG); grp('Pieces', a.pcsBand); grp('Export vs import', a.modeG); grp('Top lanes', a.lanes); grp('Clients / agents', a.clients);
+  doc.addPage(); y = 48;
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('Quote detail', 40, y); y += 10;
+  doc.autoTable({startY:y, head:[['Date','Type','Client / agent','Route','Pcs','Chg. kg','Size','DG','Outcome']],
+    body:rows.map(x=>[fmtDate(x.date), x.p.mode==='exp'?'EXP':'IMP', qrPdfTxt(x.client), qrPdfTxt((x.p.origin||'?')+' > '+(x.p.dest||'?')), x.pcs||'', x.chg?Math.round(x.chg):'', x.size, x.dg?'DG':'', QR_OUT_LABEL[x.outcome]]),
+    theme:'striped', styles:{fontSize:8, cellPadding:3.5}, headStyles:{fillColor:[132,148,255]}, margin:{left:40,right:40}});
+  const n = doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(140);
+    doc.text('Converted = quote became a shipment. Not converted = cancelled or closed with no shipment. Chargeable weight at 1:6000. Generated '+fmtDate(new Date())+' · page '+i+'/'+n, 40, doc.internal.pageSize.getHeight()-24); }
+  doc.save('Quotes Report '+qrReportTitle(range).replace(/\//g,'-').replace(/ – /,' to ')+'.pdf');
+}
+window.renderQuotesReport = renderQuotesReport;
+
 // Usado pelas rotinas do Claude (navegador do app):
 //   await afmClaudeUpdate('176-69835091', {awbStatus:'DEP MIA 11/26 01:25 EK9942'})
 // Procura pelo MAWB (só dígitos) ou File #, grava só o que mudou, registra no histórico como Claude e salva no Supabase.
@@ -3376,6 +3708,7 @@ async function afmClaudeUpdate(ref, changes, meta){
   if(changes.status && /^(CLOSED|CANCELLED)$/i.test(changes.status) && !meta.allowClose)
     return {ok:false, error:'closing needs Dai confirmation (pass {allowClose:true} after she confirms)'};
   const now = new Date().toISOString(), done = [], src = meta.src ? String(meta.src).slice(0,140) : '';
+  const prevStatus = p.status;
   p.history = Array.isArray(p.history) ? p.history : [];
   const push = (f, from, to) => p.history.push(Object.assign({at:now, by:'Claude', f, from:histCut(from), to:histCut(to)}, src?{src}:{}) );
   // checklist
@@ -3404,6 +3737,7 @@ async function afmClaudeUpdate(ref, changes, meta){
   if('awbStatus' in changes) p.awbStatusAt = now;
   if(!done.length && !('awbStatus' in changes)) return {ok:true, changed:[], file:p.fileNumber||p.mawb};
   if('status' in changes && typeof applyClosedAt === 'function') try{ applyClosedAt(p); }catch(_){}
+  if('status' in changes) qrMarkQuote(p, {status: prevStatus, wasQuote: p.wasQuote, quoteDecidedAt: p.quoteDecidedAt});
   p.history = p.history.slice(-300);
   p.updatedAt = now;
   await saveProcessCloud(p);
@@ -3503,6 +3837,7 @@ async function saveProcess(mode, opts){
   p.driveLink   = val(prefix+'_drive_link');
   p.quoteSent   = val(prefix+'_quote_sent');
   var base = isNew ? null : (currentEdit.base || existing);
+  qrMarkQuote(p, base || existing);
   p.awbStatusAt = (base && (base.awbStatus||'') === p.awbStatus) ? (base.awbStatusAt||'') : (p.awbStatus ? new Date().toISOString() : '');
   var newEntries = buildHistory(base, p).slice(base && Array.isArray(base.history) ? base.history.length : 0);
   var hist = (base && Array.isArray(base.history)) ? base.history.slice() : [];
