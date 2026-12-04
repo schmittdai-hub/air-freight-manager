@@ -188,6 +188,16 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
 #dash-claude-badge{font-size:11px;font-weight:500;color:#7B4FBF;margin-left:10px;cursor:pointer;}
 #dash-claude-list{display:none;margin:-4px 0 10px;font-size:12px;}
 #dash-claude-list .hist-row{grid-template-columns:96px 90px 1fr;cursor:pointer;}
+.drive-row{display:flex;gap:8px;align-items:flex-end;}
+.drive-row .field{flex:1;}
+.drive-open-btn{height:36px;padding:0 14px;border:1px solid var(--border,#ccc);border-radius:3px;background:var(--surface,#fff);cursor:pointer;font-size:13px;white-space:nowrap;}
+.drive-ico{text-decoration:none;margin-left:6px;font-size:13px;}
+.quick-done-btn{margin-left:6px;border:1px solid #9BC7A6;background:#EAF6EC;color:#1E6B34;border-radius:12px;padding:2px 9px;font-size:12px;cursor:pointer;}
+@media (pointer:coarse){
+  .screen input[type=text],.screen select,.screen textarea{font-size:16px;min-height:40px;}
+  .quick-done-btn{padding:6px 12px;font-size:14px;}
+  .toggle-group label{min-height:40px;}
+}
 .lv-extra{display:none;}
 .lv-extra.visible{display:contents;}
 .pu-toggle-row{display:flex;gap:6px;}
@@ -648,6 +658,10 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
         <div class="field"><label>✈ Airline Status (AWB tracking)</label><input type="text" id="e_awb_status" placeholder="e.g. DEP 12/03 QR726 · ARR JFK 12/04"></div>
         <div class="field"><label>Last AWB check</label><input type="text" id="e_awb_status_at" readonly tabindex="-1" placeholder="—" style="background:var(--bg);color:var(--text-hint);cursor:default"></div>
       </div>
+      <div class="drive-row" style="margin-top:10px">
+        <div class="field"><label>📁 Drive folder (link)</label><input type="text" id="e_drive_link" placeholder="https://drive.google.com/drive/folders/..."></div>
+        <button type="button" class="drive-open-btn" onclick="openDrive('e')">📁 Open</button>
+      </div>
     </div>
   </div>
 
@@ -942,6 +956,10 @@ body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--tex
       <div class="fields-grid cols-2" style="margin-top:10px">
         <div class="field"><label>✈ Airline Status (AWB tracking)</label><input type="text" id="i_awb_status" placeholder="e.g. DEP 12/03 QR726 · ARR JFK 12/04"></div>
         <div class="field"><label>Last AWB check</label><input type="text" id="i_awb_status_at" readonly tabindex="-1" placeholder="—" style="background:var(--bg);color:var(--text-hint);cursor:default"></div>
+      </div>
+      <div class="drive-row" style="margin-top:10px">
+        <div class="field"><label>📁 Drive folder (link)</label><input type="text" id="i_drive_link" placeholder="https://drive.google.com/drive/folders/..."></div>
+        <button type="button" class="drive-open-btn" onclick="openDrive('i')">📁 Open</button>
       </div>
     </div>
   </div>
@@ -1641,6 +1659,7 @@ function rowToProcess(r){
     aesItn:        src.aesItn      || src.aes_itn  || '',
     awbStatus:     src.awbStatus   || src.awb_status || '',
     awbStatusAt:   src.awbStatusAt || src.awb_status_at || '',
+    driveLink:     src.driveLink   || src.drive_link || '',
     history:       Array.isArray(src.history) ? src.history : [],
     shipper:       src.shipper     || '',
     shipperAddress:src.shipperAddress || src.shipper_address || '',
@@ -1721,6 +1740,7 @@ function processToRow(p) {
   data['closed_at'] = p.closedAt || '';
   data['awb_status'] = p.awbStatus || '';
   data['awb_status_at'] = p.awbStatusAt || '';
+  data['drive_link'] = p.driveLink || '';
   data['history'] = Array.isArray(p.history) ? p.history : [];
   data[pfx + 'shipper'] = p.shipper || '';
   data[pfx + 'shipper_address'] = p.shipperAddress || '';
@@ -2411,7 +2431,7 @@ function initPickers(){
 // NEW / EDIT / SAVE / DELETE
 // ============================================
 function newProcess(mode){
-  currentEdit = {mode, id:null};
+  currentEdit = {mode, id:null, base:null};
   clearForm(mode);
   renderHistory(mode==='exp'?'e':'i', null);
   if(mode==='exp'){
@@ -2454,7 +2474,7 @@ function clearForm(mode){
 function editProcess(id){
   const p = processes.find(x=>x.id===id);
   if(!p)return;
-  currentEdit = {mode:p.mode, id};
+  currentEdit = {mode:p.mode, id, base: afmClone(p)};
   if(p.mode==='exp')loadExport(p);else loadImport(p);
   showScreen(p.mode);
   bindAutoResize();
@@ -2549,6 +2569,7 @@ function fmtWhen(iso){
 function loadAwbAndHistory(x, p){
   const a = $(x+'_awb_status'), b = $(x+'_awb_status_at');
   if(a) a.value = (p && p.awbStatus) || '';
+  const dl = $(x+'_drive_link'); if(dl) dl.value = (p && p.driveLink) || '';
   if(b) b.value = (p && p.awbStatusAt) ? fmtWhen(p.awbStatusAt) : '';
   renderHistory(x, p);
 }
@@ -2558,7 +2579,7 @@ const HIST_FIELDS = {
   eta:'ETA', lastFreeDay:'Last Free Day', cassWeight:'CASS Weight', chargeable:'Chargeable', airfreightCost:'Airfreight Cost',
   puDate:'Pick-up Date', puFrom:'Pick-up From', transferDate:'Transfer Date', trucker:'Trucker', cfs:'CFS', inlandCost:'Inland Cost',
   cfsCost:'CFS Cost', declaredValue:'Declared Value', htsCode:'HTS Code', aesItn:'AES ITN', lv:'Low Value', dg:'DG',
-  security:'Shipper Security', awbStatus:'Airline Status', customsBroker:'Customs Broker', incoterm:'Incoterm', ies:'IES',
+  security:'Shipper Security', awbStatus:'Airline Status', driveLink:'Drive Folder', customsBroker:'Customs Broker', incoterm:'Incoterm', ies:'IES',
   feeCfs:'Fee CFS', feeAirline:'Fee Airline', feeStorage:'Fee Storage', feeWaiting:'Fee Waiting', feeCustoms:'Fee Customs',
   feeOther:'Fee Other', comments:'Comments', agentUpdate:'Latest Update to Agent', revenue:'Revenue', profit:'Profit'
 };
@@ -2624,6 +2645,102 @@ function renderClaudeBadge(anchor){
     Object.assign({}, h, {f:(p.fileNumber||p.mawb||'—')+' · '+(h.f||''), by:'Claude'}),
     ` onclick="editProcess('${p.id}')"`)).join('');
   if(!items.length) l.style.display = 'none';
+}
+
+function afmClone(o){ try{ return JSON.parse(JSON.stringify(o)); }catch(_){ return null; } }
+function openDrive(x){
+  const v = ($(x+'_drive_link')||{}).value || '';
+  if(!/^https?:\/\//i.test(v.trim())){ alert('No Drive link saved for this process yet.'); return; }
+  window.open(v.trim(), '_blank');
+}
+function mergeHistories(a, b){
+  const seen = new Set(), out = [];
+  (a||[]).concat(b||[]).forEach(h => {
+    const k = [h.at,h.by,h.f,h.to].join('|');
+    if(!seen.has(k)){ seen.add(k); out.push(h); }
+  });
+  out.sort((x,y) => String(x.at).localeCompare(String(y.at)));
+  return out;
+}
+// Busca a versão atual no Supabase e mescla o que mudou lá desde que o form foi aberto.
+// Regra: campo que a Dai mexeu agora = vale o da Dai; campo que só mudou lá = vale o de lá.
+async function mergeRemote(p, base){
+  if(!cloudReady || !supa || !base) return null;
+  let r;
+  try{
+    const res = await supa.from('processes').select('*').eq('id', p.id).maybeSingle();
+    if(res.error || !res.data) return null;
+    r = rowToProcess(res.data);
+  }catch(_){ return null; }
+  const fields = [];
+  const keys = Object.keys(HIST_FIELDS);
+  keys.forEach(k => {
+    const b = histNorm(base[k]), rv = histNorm(r[k]), mine = histNorm(p[k]);
+    if(rv !== b && mine === b){ p[k] = r[k]; fields.push(k); }
+  });
+  if(fields.includes('awbStatus')) p.awbStatusAt = r.awbStatusAt || p.awbStatusAt;
+  const bc = base.checklist || {}, rc = r.checklist || {}, pc = p.checklist || (p.checklist = {});
+  Object.keys(rc).forEach(k => {
+    const bd = !!(bc[k] && (bc[k].done||bc[k].checked)), rd = !!(rc[k].done||rc[k].checked), pd = !!(pc[k] && (pc[k].done||pc[k].checked));
+    if(rd !== bd && pd === bd){ pc[k] = rc[k]; if(!fields.includes('checklist')) fields.push('checklist'); }
+  });
+  if(fields.length) setSync('ok', '↻ Merged '+fields.length+' change'+(fields.length===1?'':'s')+' from routines');
+  return {fields, history: r.history || []};
+}
+const FORM_TOGGLE_FIELDS = ['lv','dg','security','ies','checklist','status'];
+function camelToSnake(k){ return k.replace(/[A-Z]/g, m => '_'+m.toLowerCase()); }
+function applyMergedToForm(x, p, fields){
+  if(fields.some(f => FORM_TOGGLE_FIELDS.includes(f))){
+    const act = document.activeElement, aid = act && act.id, pos = act && act.selectionStart;
+    if(p.mode === 'exp') loadExport(p); else loadImport(p);
+    if(aid && $(aid)){ try{ $(aid).focus(); if(pos!=null) $(aid).setSelectionRange(pos,pos); }catch(_){} }
+    return;
+  }
+  fields.forEach(f => {
+    const ids = f === 'eta' ? ['i_eta_id','i_eta'] : [x+'_'+camelToSnake(f)];
+    ids.forEach(id => { const el = $(id); if(el && el !== document.activeElement) el.value = p[f] || ''; });
+  });
+}
+// Para as rotinas: dados atuais + quando cada campo mudou pela última vez (regra do "mais recente vale")
+function afmGet(ref){
+  const digits = String(ref||'').replace(/\D/g,'');
+  const p = (processes||[]).find(x =>
+    (digits.length >= 8 && String(x.mawb||'').replace(/\D/g,'') === digits) ||
+    String(x.fileNumber||'').trim().toUpperCase() === String(ref||'').trim().toUpperCase());
+  if(!p) return null;
+  const lastChange = {};
+  (p.history||[]).forEach(h => { lastChange[h.f] = {at:h.at, by:h.by}; });
+  const fields = {};
+  Object.keys(HIST_FIELDS).forEach(k => { fields[k] = p[k]; });
+  return {id:p.id, mode:p.mode, file:p.fileNumber, updatedAt:p.updatedAt, fields, lastChange};
+}
+window.afmGet = afmGet;
+// Recarrega do Supabase ao voltar para o app (fora da tela de edição)
+async function afmRefresh(){
+  if(!cloudReady || !supa) return;
+  const onForm = ['screen-exp','screen-imp'].some(id => { const el=$(id); return el && el.style.display==='block'; });
+  if(onForm) return;
+  try{
+    await loadFromCloud();
+    const list = $('screen-list'), dash = $('screen-dash');
+    if(list && list.style.display==='block') renderTable();
+    if(dash && dash.style.display==='block') renderDashboard();
+  }catch(e){ console.warn('refresh failed', e); }
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') afmRefresh(); });
+setInterval(() => { if(document.visibilityState==='visible') afmRefresh(); }, 5*60*1000);
+// Ação rápida na lista: marca o próximo passo do checklist como feito (data de hoje)
+async function quickDone(id, ev){
+  if(ev) ev.stopPropagation();
+  const p = processes.find(x => x.id === id); if(!p) return;
+  const t = nextTask(p); if(t.done) return;
+  if(!confirm('Mark as done: "'+t.name+'" ('+(p.fileNumber||p.mawb||'')+')?')) return;
+  const d = new Date(), z = n => String(n).padStart(2,'0');
+  p.checklist = p.checklist || {};
+  p.checklist['chk_'+t.index] = {done:true, date: z(d.getMonth()+1)+'/'+z(d.getDate())+'/'+d.getFullYear()};
+  p.history = (p.history||[]).concat([{at:d.toISOString(), by:'Dai', f:'✓ '+t.name, from:'', to:'done'}]).slice(-300);
+  p.updatedAt = d.toISOString();
+  await saveProcessCloud(p); saveLocal(); renderTable();
 }
 
 // Usado pelas rotinas do Claude (navegador do app):
@@ -2743,8 +2860,18 @@ async function saveProcess(mode, opts){
   }
 
   p.awbStatus   = val(prefix+'_awb_status');
-  p.awbStatusAt = (existing && (existing.awbStatus||'') === p.awbStatus) ? (existing.awbStatusAt||'') : (p.awbStatus ? new Date().toISOString() : '');
-  p.history     = buildHistory(existing, p);
+  p.driveLink   = val(prefix+'_drive_link');
+  var base = isNew ? null : (currentEdit.base || existing);
+  p.awbStatusAt = (base && (base.awbStatus||'') === p.awbStatus) ? (base.awbStatusAt||'') : (p.awbStatus ? new Date().toISOString() : '');
+  var newEntries = buildHistory(base, p).slice(base && Array.isArray(base.history) ? base.history.length : 0);
+  var hist = (base && Array.isArray(base.history)) ? base.history.slice() : [];
+  // 🛡 Proteção: se uma rotina gravou no Supabase enquanto o processo estava aberto,
+  //    traz o que ela mudou (nos campos que a Dai não mexeu) em vez de sobrescrever.
+  var merged = isNew ? null : await mergeRemote(p, base);
+  if(merged) hist = mergeHistories(hist, merged.history);
+  p.history = hist.concat(newEntries).slice(-300);
+  currentEdit.base = afmClone(p);
+  if(merged && merged.fields.length) applyMergedToForm(prefix, p, merged.fields);
   loadAwbAndHistory(prefix, p);
 
   if(isNew) processes.unshift(p);
@@ -2906,7 +3033,7 @@ function renderTable(){
     return `
       <tr onclick="editProcess('${p.id}')">
         <td><span class="pill ${p.mode==='exp'?'pill-exp':'pill-imp'}">${p.mode==='exp'?'EXP':'IMP'}</span></td>
-        <td class="mono">${escapeHtml(p.fileNumber||'')}</td>
+        <td class="mono">${escapeHtml(p.fileNumber||'')}${/^https?:\/\//i.test(p.driveLink||'')?`<a class="drive-ico" href="${escapeHtml(p.driveLink)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open Drive folder">📁</a>`:''}</td>
         <td class="mono">${escapeHtml(p.mawb||'')}</td>
         <td>
           <div style="font-weight:500">${escapeHtml(p.shipper||'—')}</div>
@@ -2915,7 +3042,7 @@ function renderTable(){
         <td class="route-cell">${escapeHtml(p.origin||'?')} → ${escapeHtml(p.dest||'?')}</td>
         <td class="mono">${escapeHtml(dateLabel)}${p.awbStatus?`<div class="awb-mini" title="${escapeHtml(p.awbStatus)}">✈ ${escapeHtml(p.awbStatus)}</div>`:''}</td>
         <td>${statusPill}</td>
-        <td>${nextTaskBadge(p)}</td>
+        <td>${nextTaskBadge(p)}${nextTask(p).done?'':`<button class="quick-done-btn" title="Mark next step done" onclick="quickDone('${p.id}',event)">✓</button>`}</td>
         <td>${daysOpenBadge(p)}</td>
         <td>
           <div class="mono" style="font-size:10px;color:var(--text-hint)">${done}/${totalItems} (${pct}%)</div>
