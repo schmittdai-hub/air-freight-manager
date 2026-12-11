@@ -3848,6 +3848,7 @@ function srMerged(){
     if(used.has(x)) return;
     const sc = normS(x.p.fileNumber), m = String(x.p.mawb||'').replace(/\D/g,'');
     if((sc && seenKeys.has('s:'+sc)) || (m.length >= 8 && seenKeys.has('m:'+m))) return;
+    if(sc) seenKeys.add('s:'+sc); if(m.length >= 8) seenKeys.add('m:'+m);   // duplicata dentro do próprio app
     out.push(x);
   });
   return out;
