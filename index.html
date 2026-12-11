@@ -1772,11 +1772,12 @@ async function loadFromCloud(){
 
   if(e1) throw e1;
 
-  // Linhas mode='meta' não são processos (ex.: histórico da Files list usado no Shipments Report)
-  const metaRows = (procs || []).filter(r => r.mode === 'meta');
+  // Linhas com key 'afm_meta_*' não são processos (ex.: histórico da Files list usado no Shipments Report)
+  const isMeta = r => String(r.key||'').startsWith('afm_meta_');
+  const metaRows = (procs || []).filter(isMeta);
   const fh = metaRows.find(r => r.key === 'afm_meta_files_history');
   window.afmFilesHist = fh && fh.data ? fh.data : null;
-  processes = (procs || []).filter(r => r.mode !== 'meta').map(rowToProcess);
+  processes = (procs || []).filter(r => !isMeta(r)).map(rowToProcess);
   window.processes = processes;
 
   const { data: comps, error: e2 } = await supa
@@ -4110,7 +4111,7 @@ function srExportPDF(){
   doc.save('Shipments Report '+srTitle(range).replace(/\//g,'-').replace(/ – /,' to ')+'.pdf');
 }
 window.renderShipmentsReport = renderShipmentsReport;
-// Grava o histórico da Files list (só linhas da Dai) numa linha oculta (mode='meta'). Usado pelo Claude na rotina files list.
+// Grava o histórico da Files list (só linhas da Dai) numa linha oculta (key 'afm_meta_files_history', ignorada no load). Usado pelo Claude na rotina files list.
 //   await afmSetFilesHistory(rows, {asOf:'12/11/2026', src:'Files.xlsx'})
 async function afmSetFilesHistory(rows, meta){
   if(!supa) throw new Error('Supabase not ready');
@@ -4118,7 +4119,7 @@ async function afmSetFilesHistory(rows, meta){
   const data = {rows, asOf: meta.asOf || fmtDate(new Date()), src: meta.src || '', updatedAt: new Date().toISOString()};
   const key = 'afm_meta_files_history';
   const ex = await supa.from('processes').select('id').eq('key', key).maybeSingle();
-  const row = {key, mode:'meta', status:'META', data, saved_at: new Date().toISOString()};
+  const row = {key, mode:'exp', status:'CLOSED', data, saved_at: new Date().toISOString()};
   const res = ex.data ? await supa.from('processes').update(row).eq('key', key) : await supa.from('processes').insert(row);
   if(res.error) throw res.error;
   window.afmFilesHist = data;
