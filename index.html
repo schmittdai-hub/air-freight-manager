@@ -861,6 +861,38 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
 .qr-empty{padding:14px;text-align:center;color:var(--text-hint);font-size:13px;}
 .qr-foot{margin:6px 4px 24px;line-height:1.5;}
 .dx-stat.qr-link{cursor:pointer;}
+.sr-bt-row{grid-template-columns:minmax(80px,170px) 1fr 30px minmax(64px,auto);}
+.sr-lead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;}
+.sr-lead-col h3{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--text);}
+.sr-lead-col h3 small{font-weight:400;color:var(--text-hint);font-size:12px;margin-left:6px;}
+.sr-tl{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin-bottom:12px;background:rgba(230,228,242,.6);}
+.sr-tl i,.sr-dot{display:inline-block;}
+.sr-tl i{height:100%;min-width:3px;}
+.sr-dot{width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0;}
+.s0.shipper{background:repeating-linear-gradient(45deg,#E4E2F2,#E4E2F2 4px,#D2CFE6 4px,#D2CFE6 8px);}
+.s1.seacoast{background:linear-gradient(90deg,#8494FF,#A68CFF);}
+.s2.seacoast{background:linear-gradient(90deg,#7ADDBB,#7FCBEB);}
+.sr-lt{width:100%;border-collapse:collapse;font-size:13px;}
+.sr-lt th{text-align:left;font-size:11px;font-weight:600;color:var(--text-hint);padding:5px 6px;border-bottom:1px solid var(--glass-border);}
+.sr-lt th:not(:first-child),.sr-lt td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.sr-lt td{padding:7px 6px;border-bottom:1px solid rgba(220,218,235,.5);}
+.sr-lt em{color:var(--text-hint);font-style:normal;font-size:11px;}
+.sr-lt .sr-tot td{color:var(--text-muted);}
+.sr-lt .sr-adj td{background:rgba(132,148,255,.08);border-bottom:none;}
+.sr-dist{margin-top:10px;font-size:12px;color:var(--text-muted);line-height:1.6;}
+.sr-dist span{margin-right:6px;} .sr-dist b{color:var(--text);font-weight:600;}
+.sr-warn{margin-top:8px;font-size:12px;color:#B4232F;}
+.sr-mo{display:flex;align-items:flex-end;gap:10px;height:190px;padding:8px 4px 0;overflow-x:auto;}
+.sr-mo-c{flex:1;min-width:46px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;}
+.sr-mo-bar{width:100%;max-width:44px;display:flex;flex-direction:column;border-radius:8px 8px 3px 3px;overflow:hidden;min-height:4px;}
+.sr-mo-bar i{display:block;width:100%;}
+.sr-mo-bar .exp,.sr-mo-leg .sr-exp{background:linear-gradient(180deg,#A68CFF,#8494FF);}
+.sr-mo-bar .imp,.sr-mo-leg .sr-imp{background:linear-gradient(180deg,#7FCBEB,#7ADDBB);}
+.sr-mo-n{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;}
+.sr-mo-l{font-size:11px;color:var(--text-muted);white-space:nowrap;}
+.sr-mo-p{font-size:10.5px;color:var(--text-hint);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.sr-mo-leg{margin:10px 0 0;}
+@media (max-width:1023px){.sr-lead{grid-template-columns:1fr;}}
 @media (max-width:1023px){.qr-grid{grid-template-columns:1fr;}.qr-stats{grid-template-columns:repeat(2,1fr);}}
 </style>
 </head>
@@ -877,6 +909,7 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
     <button class="nav-tab dash" id="tab-dash" onclick="showScreen('dash')" aria-label="Dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span class="nl">Dashboard</span></button>
     <button class="nav-tab active" id="tab-list" onclick="showScreen('list')" aria-label="All processes"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span class="nl">Processes</span></button>
     <button class="nav-tab" id="tab-quotes" onclick="showScreen('quotes')" aria-label="Quotes report"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nl">Quotes</span></button>
+    <button class="nav-tab" id="tab-shipments" onclick="showScreen('shipments')" aria-label="Shipments report"><svg viewBox="0 0 24 24"><path d="M2 16l20-6-4 8H6z"/><path d="M9 12l2-6 3 3"/></svg><span class="nl">Shipments</span></button>
     <button class="nav-tab" id="tab-exp-new" onclick="newProcess('exp')" aria-label="New export"><svg viewBox="0 0 24 24"><path d="M2 16l20-7-4-3-6 2-5-4-2 1 3 5-4 1-2-1-1 1z"/><path d="M3 21h18"/></svg><span class="nl">New Export</span></button>
     <button class="nav-tab imp" id="tab-imp-new" onclick="newProcess('imp')" aria-label="New import"><svg viewBox="0 0 24 24"><path d="M2 9l4 4 14 3 2-2-4-3-5-1-4-6H7l1 6-4-1z"/><path d="M3 21h18"/></svg><span class="nl">New Import</span></button>
     <button class="nav-tab" id="tab-companies" onclick="openCompanies()" aria-label="Companies"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg><span class="nl">Companies</span></button>
@@ -957,6 +990,7 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
 
 </div>
 <div class="screen" id="screen-quotes" style="display:none"><div id="qr-root"></div></div>
+<div class="screen" id="screen-shipments" style="display:none"><div id="sr-root"></div></div>
 <div class="screen active" id="screen-list" style="display:block">
   <div id="migrate-banner" class="migrate-banner" style="display:none">
     <span class="migrate-banner-text">⚠️ <strong>Local data found!</strong> You have processes saved in this browser that haven't been migrated to the cloud yet.</span>
@@ -2436,6 +2470,7 @@ function showScreen(s){
   if(s==='list'){$('tab-list').classList.add('active');renderTable();}
   else if(s==='dash'){$('tab-dash').classList.add('active');renderDashboard();}
   else if(s==='quotes'){$('tab-quotes').classList.add('active');renderQuotesReport();}
+  else if(s==='shipments'){$('tab-shipments').classList.add('active');renderShipmentsReport();}
   else if(s==='exp'){$('tab-exp-new').classList.add('active');}
   else if(s==='imp'){$('tab-imp-new').classList.add('active');}
   window.scrollTo(0,0);
@@ -3237,6 +3272,7 @@ async function afmRefresh(){
     if(list && list.style.display==='block') renderTable();
     if(dash && dash.style.display==='block') renderDashboard();
     const qrs = $('screen-quotes'); if(qrs && qrs.style.display==='block') renderQuotesReport();
+    const srs = $('screen-shipments'); if(srs && srs.style.display==='block') renderShipmentsReport();
   }catch(e){ console.warn('refresh failed', e); }
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') afmRefresh(); });
@@ -3691,6 +3727,317 @@ function qrExportPDF(){
   doc.save('Quotes Report '+qrReportTitle(range).replace(/\//g,'-').replace(/ – /,' to ')+'.pdf');
 }
 window.renderQuotesReport = renderQuotesReport;
+
+// ============================================
+// SHIPMENTS REPORT — analytical report (EN) of real shipments: volume, lanes, airlines, money and lead times
+// ============================================
+// A process counts as a shipment if status is IN PROCESS or CLOSED and it is not a lost quote
+// (closed with no MAWB/checklist/revenue). Reference date = Nomination date (fallback: created date).
+// Lead time separates time waiting for the cargo (shipper not ready / cargo still abroad) from Seacoast handling time.
+const SR = { preset:'90d', from:'', to:'', mode:'all', agent:'all' };
+const SR_AIRLINES = {'001':'American','006':'Delta','016':'United','020':'Lufthansa','045':'LATAM','047':'TAP','057':'Air France','065':'Saudia','071':'Ethiopian',
+  '074':'KLM','081':'Qantas','098':'Air India','125':'British Airways','139':'Aeromexico','157':'Qatar','160':'Cathay Pacific','172':'Cargolux','176':'Emirates',
+  '180':'Korean Air','205':'ANA','230':'Copa','235':'Turkish','297':'China Airlines','607':'Etihad','618':'Singapore','724':'Swiss','784':'China Southern',
+  '781':'China Eastern','881':'Condor','999':'Air China'};
+const SR_STAGES = {
+  exp: [
+    {k:'wait',  label:'Nomination → cargo ready',  who:'shipper'},
+    {k:'ops',   label:'Cargo ready → departure',   who:'seacoast'},
+    {k:'adm',   label:'Departure → file closed',   who:'seacoast'}
+  ],
+  imp: [
+    {k:'wait',  label:'Nomination → cargo arrival', who:'shipper'},
+    {k:'ops',   label:'Arrival → delivered',        who:'seacoast'},
+    {k:'adm',   label:'Delivered → file closed',    who:'seacoast'}
+  ]
+};
+function srMoney(v){ if(typeof v === 'number') return v; const n = parseUSD(v); if(isNaN(n)) return 0; return /-/.test(String(v)) ? -n : n; }
+function srChk(p, key){ const v = gccChkDone(p, key); return v && v !== 'done' ? parseDate(v) : null; }
+function srDays(a, b){ return a && b ? Math.round((b - a)/864e5) : null; }
+function srIsShipment(p){
+  const st = String(p.status||'').toUpperCase();
+  if(st !== 'IN PROCESS' && st !== 'CLOSED') return false;
+  if(st === 'CLOSED' && qrIsQuote(p) && !qrHasShipment(p)) return false;
+  return true;
+}
+function srAgent(p){ const a = String(p.agent||'').trim().replace(/\s+/g,' '); return a ? a.toUpperCase() : '—'; }
+function srAirline(p){ const pf = String(p.mawb||'').replace(/\D/g,'').slice(0,3); if(pf.length < 3) return null; return SR_AIRLINES[pf] ? SR_AIRLINES[pf]+' ('+pf+')' : 'Prefix '+pf; }
+function srTimes(p){
+  const exp = p.mode !== 'imp';
+  const nom = srChk(p,'nomination') || parseDateSafe(p.createdAt);
+  const ready = srChk(p, exp ? 'cargo_ready' : 'cargo_arrival');
+  const mid = srChk(p, exp ? 'departure_date' : 'cargo_del_conf');
+  const closed = srChk(p,'file_closed');
+  let bad = 0;
+  const chk = v => { if(v != null && v < 0){ bad++; return null; } return v; };
+  const start = ready && nom && ready < nom ? nom : ready;       // cargo ready before nomination = ready on nomination
+  const t = {
+    wait: nom && ready ? Math.max(0, srDays(nom, ready)) : null,
+    ops:  chk(srDays(start, mid)),
+    adm:  chk(srDays(mid, closed)),
+    total:chk(srDays(nom, closed)),
+    adj:  chk(srDays(start, closed)),
+    toMid:chk(srDays(nom, mid))
+  };
+  return {nom, ready, mid, closed, t, bad};
+}
+function srRange(){ const keep = QR.preset, f = QR.from, to = QR.to; QR.preset = SR.preset; QR.from = SR.from; QR.to = SR.to; const r = qrRange(); QR.preset = keep; QR.from = f; QR.to = to; return r; }
+function srCollect(){
+  const r = srRange();
+  const rows = (processes||[]).filter(srIsShipment).map(p => {
+    const tm = srTimes(p);
+    return Object.assign({p, date:tm.nom, tm, agentK:srAgent(p), airline:srAirline(p), dg:p.dg==='dg',
+      rev:srMoney(p.revenue), profit:srMoney(p.profit), closed:String(p.status).toUpperCase()==='CLOSED'}, qrDims(p));
+  }).filter(x => x.date && x.date >= r.from && x.date <= r.to)
+    .filter(x => SR.mode === 'all' || x.p.mode === SR.mode)
+    .filter(x => SR.agent === 'all' || x.agentK === SR.agent);
+  rows.sort((a,b) => b.date - a.date);
+  return {rows, range:r};
+}
+function srAvg(a){ a = a.filter(v => v != null); return a.length ? a.reduce((s,v)=>s+v,0)/a.length : null; }
+function srMed(a){ a = a.filter(v => v != null).sort((x,y)=>x-y); if(!a.length) return null; const m = Math.floor(a.length/2); return a.length%2 ? a[m] : (a[m-1]+a[m])/2; }
+const srD = v => v == null ? '—' : (Math.round(v*10)/10).toLocaleString('en-US')+' d';
+const srUSD = v => (v<0?'-':'')+'$'+Math.round(Math.abs(v||0)).toLocaleString('en-US');
+function srGroup(rows, keyFn, order){
+  const m = new Map();
+  rows.forEach(x => { const k = keyFn(x); if(k == null) return; if(!m.has(k)) m.set(k, []); m.get(k).push(x); });
+  let arr = [...m.entries()].map(([k, list]) => ({k, list, n:list.length,
+    chg:list.reduce((s,x)=>s+(x.chg||0),0), rev:list.reduce((s,x)=>s+x.rev,0), profit:list.reduce((s,x)=>s+x.profit,0),
+    opsMed:srMed(list.map(x=>x.tm.t.ops))}));
+  if(order) arr.sort((a,b) => order.indexOf(a.k) - order.indexOf(b.k)); else arr.sort((a,b) => b.n - a.n || b.chg - a.chg);
+  return arr;
+}
+function srLead(rows, mode){
+  const list = rows.filter(x => (x.p.mode === 'imp' ? 'imp' : 'exp') === mode);
+  const st = k => ({med:srMed(list.map(x=>x.tm.t[k])), avg:srAvg(list.map(x=>x.tm.t[k])), n:list.filter(x=>x.tm.t[k]!=null).length});
+  const res = {n:list.length, wait:st('wait'), ops:st('ops'), adm:st('adm'), total:st('total'), adj:st('adj'), toMid:st('toMid'), bad:list.reduce((s,x)=>s+x.tm.bad,0)};
+  // share of total time spent waiting for the cargo (only shipments with both)
+  const both = list.filter(x => x.tm.t.total && x.tm.t.wait != null);
+  res.waitShare = both.length ? both.reduce((s,x)=>s+Math.min(x.tm.t.wait, x.tm.t.total),0) / both.reduce((s,x)=>s+x.tm.t.total,0) : null;
+  res.longWait = list.filter(x => x.tm.t.wait >= 7).length;
+  const buckets = [['0–2 d',0,2],['3–5 d',3,5],['6–10 d',6,10],['11–20 d',11,20],['21+ d',21,1e9]];
+  res.dist = buckets.map(([k,a,b]) => ({k, n:list.filter(x => x.tm.t.ops != null && x.tm.t.ops >= a && x.tm.t.ops <= b).length}));
+  return res;
+}
+function srAnalysis(rows){
+  const tot = k => rows.reduce((s,x)=>s+(x[k]||0),0);
+  const a = {n:rows.length, closed:rows.filter(x=>x.closed).length, open:rows.filter(x=>!x.closed).length,
+    exp:rows.filter(x=>x.p.mode!=='imp').length, imp:rows.filter(x=>x.p.mode==='imp').length,
+    chg:tot('chg'), kg:tot('kg'), rev:tot('rev'), profit:tot('profit'), withMoney:rows.filter(x=>x.rev).length,
+    dg:rows.filter(x=>x.dg).length};
+  a.margin = a.rev ? a.profit/a.rev : null;
+  a.profitKg = a.chg ? rows.filter(x=>x.chg&&x.rev).reduce((s,x)=>s+x.profit,0) / rows.filter(x=>x.chg&&x.rev).reduce((s,x)=>s+x.chg,0) : null;
+  a.leadExp = srLead(rows,'exp'); a.leadImp = srLead(rows,'imp');
+  const monthKey = x => x.date.getFullYear()+'-'+String(x.date.getMonth()+1).padStart(2,'0');
+  a.months = srGroup(rows, monthKey).sort((x,y) => x.k.localeCompare(y.k));
+  a.months.forEach(m => { m.exp = m.list.filter(x=>x.p.mode!=='imp').length; m.imp = m.n - m.exp; });
+  a.lanes = srGroup(rows.filter(x => x.p.origin || x.p.dest), x => (x.p.origin||'?').toUpperCase()+' → '+(x.p.dest||'?').toUpperCase()).slice(0,10);
+  a.airlines = srGroup(rows.filter(x=>x.airline), x => x.airline).slice(0,10);
+  a.agents = srGroup(rows, x => x.agentK).slice(0,10);
+  a.shippers = srGroup(rows.filter(x=>x.p.mode!=='imp' && x.p.shipper), x => String(x.p.shipper).trim().toUpperCase()).slice(0,8);
+  a.consignees = srGroup(rows.filter(x=>x.p.mode==='imp' && x.p.consignee), x => String(x.p.consignee).trim().toUpperCase()).slice(0,8);
+  a.bands = srGroup(rows.filter(x=>x.chg), x => qrBand(x.chg), QR_WEIGHT_BANDS.map(b=>b.k));
+  a.dgG = srGroup(rows, x => x.dg ? (String(x.p.dgType||'pax').toLowerCase()==='cao' ? 'DG CAO' : 'DG PAX') : 'Non-DG', ['Non-DG','DG PAX','DG CAO']);
+  a.booking = srGroup(rows, x => x.p.bookingSource || 'Airline Direct');
+  a.sizeG = srGroup(rows.filter(x=>x.anyDims), x => x.size, ['Standard','Large','Oversize']);
+  a.slow = rows.filter(x => x.tm.t.ops != null).sort((x,y) => y.tm.t.ops - x.tm.t.ops).slice(0,8);
+  a.longWait = rows.filter(x => x.tm.t.wait >= 7).sort((x,y) => y.tm.t.wait - x.tm.t.wait).slice(0,8);
+  a.medChg = qrMedian(rows.map(x=>x.chg));
+  return a;
+}
+function srInsights(a){
+  const out = [];
+  if(!a.n) return ['No shipments in the selected period.'];
+  out.push(`${a.n} shipment${a.n===1?'':'s'} nominated in the period (${a.exp} export, ${a.imp} import); ${a.closed} closed, ${a.open} still in process.`);
+  if(a.chg) out.push(`${qrKg(a.chg)} chargeable moved; median shipment ${qrKg(a.medChg)}.`);
+  if(a.rev) out.push(`Revenue ${srUSD(a.rev)}, profit ${srUSD(a.profit)} (${qrPct(a.margin)} margin` + (a.profitKg ? `, ${'$'+a.profitKg.toFixed(2)}/kg chargeable` : '') + `).` + (a.withMoney < a.n ? ` ${a.n-a.withMoney} shipment(s) without revenue yet.` : ''));
+  const le = a.leadExp, li = a.leadImp;
+  if(le.n && le.total.n) out.push(`Export: median ${srD(le.total.med)} from nomination to file closed, but ${srD(le.wait.med)} of that is waiting for the cargo to be ready. Counted from cargo readiness, the median is ${srD(le.adj.med)} (avg ${srD(le.adj.avg)}).`);
+  if(le.n && le.ops.n) out.push(`Export handling: cargo ready → departure takes a median ${srD(le.ops.med)}; departure → file closed ${srD(le.adm.med)}.`);
+  if(li.n && li.total.n) out.push(`Import: median ${srD(li.total.med)} from nomination to file closed; from cargo arrival it is ${srD(li.adj.med)} (arrival → delivered ${srD(li.ops.med)}).`);
+  if(le.longWait) out.push(`${le.longWait} export shipment${le.longWait===1?'':'s'} waited 7+ days for the cargo to be ready after nomination` + (le.waitShare ? ` — waiting for cargo is ${qrPct(le.waitShare)} of total export time.` : '.'));
+  const lane = a.lanes[0]; if(lane && lane.n > 1) out.push(`Top lane: ${lane.k} (${lane.n} shipments, ${qrKg(lane.chg)}).`);
+  const al = a.airlines[0]; if(al) out.push(`Main airline: ${al.k} with ${al.n} shipments (${qrPct(al.n/a.n)}).`);
+  if(a.dg) out.push(`${a.dg} DG shipment${a.dg===1?'':'s'} (${qrPct(a.dg/a.n)} of the mix).`);
+  if(a.months.length >= 2){ const best = [...a.months].sort((x,y)=>y.n-x.n)[0]; out.push(`Busiest month: ${srMonthLbl(best.k)} with ${best.n} shipments.`); }
+  return out;
+}
+function srMonthLbl(k){ const [y,m] = k.split('-'); return new Date(+y, +m-1, 1).toLocaleDateString('en-US',{month:'short', year:'2-digit'}); }
+
+function srBars(title, groups, note, valFn, subFn){
+  if(!groups.length) return `<section class="dx-card qr-card"><div class="dx-card-h"><h2>${title}</h2></div><div class="qr-empty">No data</div></section>`;
+  valFn = valFn || (g => g.n);
+  const max = Math.max(1, ...groups.map(valFn));
+  return `<section class="dx-card qr-card"><div class="dx-card-h"><h2>${title}</h2>${note?`<small>${note}</small>`:''}</div>
+    <div class="qr-bt">${groups.map(g => `<div class="qr-bt-row sr-bt-row">
+      <span class="qr-bt-k" title="${escapeHtml(String(g.k))}">${escapeHtml(String(g.k))}</span>
+      <span class="qr-bt-bar"><i class="c" style="width:${Math.max(0,valFn(g))/max*100}%"></i></span>
+      <span class="qr-bt-n">${g.n}</span><span class="qr-bt-r">${subFn ? subFn(g) : qrKg(g.chg)}</span></div>`).join('')}
+    </div></section>`;
+}
+function srLeadCard(a){
+  const col = (L, mode) => {
+    if(!L.n) return `<div class="sr-lead-col"><h3>${mode==='exp'?'Export':'Import'}</h3><div class="qr-empty">No shipments</div></div>`;
+    const st = SR_STAGES[mode];
+    const sum = st.reduce((s,x)=>s+(L[x.k].med||0),0) || 1;
+    return `<div class="sr-lead-col"><h3>${mode==='exp'?'Export':'Import'} <small>${L.n} shipments</small></h3>
+      <div class="sr-tl">${st.map((x,i)=>`<i class="s${i} ${x.who}" style="flex:${Math.max(.0001,(L[x.k].med||0))/sum}" title="${x.label}: ${srD(L[x.k].med)}"></i>`).join('')}</div>
+      <table class="sr-lt"><thead><tr><th>Stage (median days)</th><th>Median</th><th>Avg</th><th>n</th></tr></thead><tbody>
+      ${st.map((x,i)=>`<tr><td><span class="sr-dot s${i} ${x.who}"></span>${x.label}${x.who==='shipper'?' <em>(cargo not ready / in transit)</em>':''}</td><td>${srD(L[x.k].med)}</td><td>${srD(L[x.k].avg)}</td><td>${L[x.k].n}</td></tr>`).join('')}
+      <tr class="sr-tot"><td>Nomination → file closed (total)</td><td>${srD(L.total.med)}</td><td>${srD(L.total.avg)}</td><td>${L.total.n}</td></tr>
+      <tr class="sr-adj"><td><b>${mode==='exp'?'Cargo ready':'Cargo arrival'} → file closed</b> (adjusted)</td><td><b>${srD(L.adj.med)}</b></td><td>${srD(L.adj.avg)}</td><td>${L.adj.n}</td></tr>
+      </tbody></table>
+      <div class="sr-dist"><span>${mode==='exp'?'Cargo ready → departure':'Arrival → delivered'}:</span>${L.dist.map(d=>`<b>${d.k}</b> ${d.n}`).join(' · ')}</div>
+      ${L.bad?`<div class="sr-warn">${L.bad} date(s) out of order were ignored — worth checking the checklist.</div>`:''}
+    </div>`;
+  };
+  return `<section class="dx-card qr-card"><div class="dx-card-h"><h2>Lead time</h2><small>nomination → closed, with cargo readiness taken out</small></div>
+    <div class="sr-lead">${col(a.leadExp,'exp')}${col(a.leadImp,'imp')}</div></section>`;
+}
+function srMonthsCard(a){
+  if(!a.months.length) return '';
+  const max = Math.max(1, ...a.months.map(m=>m.n));
+  return `<section class="dx-card qr-card"><div class="dx-card-h"><h2>Shipments by month</h2><small>by nomination date</small></div>
+    <div class="sr-mo">${a.months.map(m=>`<div class="sr-mo-c" title="${srMonthLbl(m.k)}: ${m.exp} export, ${m.imp} import · ${srUSD(m.profit)} profit">
+      <span class="sr-mo-n">${m.n}</span>
+      <div class="sr-mo-bar" style="height:${m.n/max*100}%"><i class="imp" style="flex:${m.imp}"></i><i class="exp" style="flex:${m.exp}"></i></div>
+      <span class="sr-mo-l">${srMonthLbl(m.k)}</span><span class="sr-mo-p">${srUSD(m.profit)}</span></div>`).join('')}</div>
+    <div class="qr-legend sr-mo-leg"><span><i class="sr-exp"></i>Export</span><span><i class="sr-imp"></i>Import</span><span class="qr-legend-n">profit under each month</span></div></section>`;
+}
+function srTbl(list, extra){
+  if(!list.length) return '<div class="qr-empty">None</div>';
+  return `<div class="qr-tbl-wrap"><table class="qr-tbl"><thead><tr><th>Nominated</th><th>Type</th><th>MAWB</th><th>Agent</th><th>Route</th><th>Chg. wt</th><th>Wait cargo</th><th>Handling</th><th>To close</th><th>Status</th></tr></thead><tbody>
+    ${list.map(x => `<tr onclick="editProcess('${x.p.id}')"><td>${fmtDate(x.date)}</td><td><span class="dx-mode ${x.p.mode}">${x.p.mode==='exp'?'EXP':'IMP'}</span></td>
+      <td>${escapeHtml(x.p.mawb||'—')}</td><td>${escapeHtml(x.agentK)}</td><td>${escapeHtml((x.p.origin||'?')+' → '+(x.p.dest||'?'))}</td><td>${qrKg(x.chg)}</td>
+      <td>${srD(x.tm.t.wait)}</td><td>${srD(x.tm.t.ops)}</td><td>${srD(x.tm.t.adm)}</td><td>${escapeHtml(x.p.status||'')}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function renderShipmentsReport(){
+  const root = $('sr-root'); if(!root) return;
+  const {rows, range} = srCollect();
+  const a = srAnalysis(rows);
+  const allAgents = [...new Set((processes||[]).filter(srIsShipment).map(srAgent))].sort((x,y)=>x.localeCompare(y));
+  const presets = [['month','This month'],['lastmonth','Last month'],['30d','30 days'],['90d','90 days'],['ytd','Year to date'],['all','All'],['custom','Custom']];
+  const fmtR = d => d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const L = a.leadExp.n >= a.leadImp.n ? a.leadExp : a.leadImp;
+  root.innerHTML = `
+  <header class="dx-head"><div><div class="dx-hello">Shipments Report</div>
+    <div class="dx-date">${SR.preset==='all'?'All time':fmtR(range.from)+' – '+fmtR(range.to)} · by nomination date</div></div>
+    <div class="qr-actions"><button class="btn" onclick="srExportPDF()">↓ PDF</button><button class="btn" onclick="srExportExcel()">↓ Excel</button></div></header>
+  <div class="qr-filters">
+    <div class="qr-chips">${presets.map(([k,l])=>`<button class="qr-chip${SR.preset===k?' on':''}" onclick="srSet('preset','${k}')">${l}</button>`).join('')}</div>
+    ${SR.preset==='custom'?`<input class="qr-in" placeholder="From MM/DD/YYYY" value="${escapeHtml(SR.from)}" onchange="srSet('from',this.value)"><input class="qr-in" placeholder="To MM/DD/YYYY" value="${escapeHtml(SR.to)}" onchange="srSet('to',this.value)">`:''}
+    <select class="qr-in" onchange="srSet('mode',this.value)"><option value="all"${SR.mode==='all'?' selected':''}>Export + Import</option><option value="exp"${SR.mode==='exp'?' selected':''}>Export</option><option value="imp"${SR.mode==='imp'?' selected':''}>Import</option></select>
+    <select class="qr-in" onchange="srSet('agent',this.value)"><option value="all">All agents / clients</option>${allAgents.map(c=>`<option${SR.agent===c?' selected':''}>${escapeHtml(c)}</option>`).join('')}</select>
+  </div>
+  <div class="dx-stats qr-stats sr-stats">
+    <div class="dx-stat"><span class="dx-stat-ico g1">✈︎</span><div><b>${a.n}</b><small>Shipments · ${a.exp} exp / ${a.imp} imp</small></div></div>
+    <div class="dx-stat"><span class="dx-stat-ico g2">⚖︎</span><div><b>${qrKg(a.chg)}</b><small>Chargeable weight</small></div></div>
+    <div class="dx-stat"><span class="dx-stat-ico g4">$</span><div><b>${srUSD(a.profit)}</b><small>Profit · ${qrPct(a.margin)} of ${srUSD(a.rev)}</small></div></div>
+    <div class="dx-stat"><span class="dx-stat-ico g3">⏱</span><div><b>${srD(L.adj.med)}</b><small>Median ready → closed · ${srD(L.total.med)} from nomination</small></div></div>
+  </div>
+  <section class="dx-card qr-card"><div class="dx-card-h"><h2>Key findings</h2><small>auto-generated</small></div>
+    <ul class="qr-ins">${srInsights(a).map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul></section>
+  ${srLeadCard(a)}
+  ${srMonthsCard(a)}
+  <div class="qr-grid">
+    ${srBars('Top lanes', a.lanes, 'shipments · chg. weight')}
+    ${srBars('Airlines', a.airlines, 'by MAWB prefix')}
+    ${srBars('Agents / clients', a.agents, 'shipments · profit', null, g => srUSD(g.profit))}
+    ${srBars('Profit by lane', [...a.lanes].sort((x,y)=>y.profit-x.profit), 'profit · margin', g => g.profit, g => srUSD(g.profit)+' · '+qrPct(g.rev?g.profit/g.rev:null))}
+    ${srBars('Chargeable weight (kg)', a.bands, a.medChg?`median ${qrKg(a.medChg)}`:'', null, g => qrKg(g.chg))}
+    ${srBars('Dangerous goods', a.dgG)}
+    ${srBars('Cargo size', a.sizeG, 'by largest piece')}
+    ${srBars('Booking source', a.booking)}
+    ${a.shippers.length ? srBars('Top shippers (export)', a.shippers) : ''}
+    ${a.consignees.length ? srBars('Top consignees (import)', a.consignees) : ''}
+  </div>
+  <section class="dx-card qr-card"><div class="dx-card-h"><h2>⏳ Longest waits for cargo</h2><small>7+ days between nomination and cargo ready / arrival — not Seacoast time</small></div>${srTbl(a.longWait)}</section>
+  <section class="dx-card qr-card"><div class="dx-card-h"><h2>🐢 Slowest handling</h2><small>cargo ready → departure (export) · arrival → delivered (import)</small></div>${srTbl(a.slow)}</section>
+  <section class="dx-card qr-card"><div class="dx-card-h"><h2>All shipments</h2><small>${a.n}</small></div>${srTbl(rows)}</section>
+  <div class="dx-foot qr-foot">Shipments = processes In process or Closed, excluding quotes that never shipped. Dates come from the checklist. Export stages: Nomination → Cargo Readiness → Departure Date → File Closed. Import: Nomination → Cargo Arrival → Cargo Delivery Confirmation → File Closed. "Adjusted" lead time starts when the cargo is ready (export) or arrives (import), so time the shipper or origin takes doesn't count against Seacoast. Cargo ready before nomination counts as ready on the nomination date. Profit and revenue as filled in each process.</div>`;
+}
+function srSet(k, v){ SR[k] = v; renderShipmentsReport(); }
+function srTitle(range){ return SR.preset==='all' ? 'All time' : fmtDate(range.from)+' – '+fmtDate(range.to); }
+function srFilterTxt(){ return (SR.mode==='all'?'Export + Import':SR.mode==='exp'?'Export':'Import') + (SR.agent!=='all'?' · '+SR.agent:''); }
+function srLeadRows(a){
+  const out = [];
+  [['Export',a.leadExp,'exp'],['Import',a.leadImp,'imp']].forEach(([lbl,L,m]) => {
+    if(!L.n) return;
+    SR_STAGES[m].forEach(s => out.push([lbl, s.label + (s.who==='shipper'?' (waiting for cargo)':''), L[s.k].med, L[s.k].avg, L[s.k].n]));
+    out.push([lbl, 'Nomination → file closed (total)', L.total.med, L.total.avg, L.total.n]);
+    out.push([lbl, (m==='exp'?'Cargo ready':'Cargo arrival')+' → file closed (adjusted)', L.adj.med, L.adj.avg, L.adj.n]);
+  });
+  return out;
+}
+async function srExportExcel(){
+  const {rows, range} = srCollect(), a = srAnalysis(rows);
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Summary'), wd = wb.addWorksheet('Shipments');
+  ws.addRow(['Seacoast Logistics — Shipments Report']).font = {bold:true, size:14};
+  ws.addRow(['Period', srTitle(range)]); ws.addRow(['Filter', srFilterTxt()]); ws.addRow([]);
+  [['Shipments',a.n],['Export',a.exp],['Import',a.imp],['Closed',a.closed],['In process',a.open],['Chargeable kg',Math.round(a.chg)],['Revenue (USD)',Math.round(a.rev)],['Profit (USD)',Math.round(a.profit)],['Margin',qrPct(a.margin)]].forEach(r => ws.addRow(r));
+  ws.addRow([]); ws.addRow(['Key findings']).font = {bold:true};
+  srInsights(a).forEach(t => ws.addRow(['• '+t]));
+  ws.addRow([]); ws.addRow(['Lead time','Stage','Median days','Avg days','n']).font = {bold:true};
+  srLeadRows(a).forEach(r => ws.addRow([r[0], r[1], r[2]==null?'':+r[2].toFixed(1), r[3]==null?'':+r[3].toFixed(1), r[4]]));
+  const grp = (title, g) => { ws.addRow([]); ws.addRow([title,'Shipments','Chargeable kg','Revenue','Profit','Margin']).font = {bold:true};
+    g.forEach(x => ws.addRow([x.k, x.n, Math.round(x.chg), Math.round(x.rev), Math.round(x.profit), qrPct(x.rev?x.profit/x.rev:null)])); };
+  grp('Month', a.months.map(m=>Object.assign({},m,{k:srMonthLbl(m.k)}))); grp('Top lanes', a.lanes); grp('Airlines', a.airlines); grp('Agents / clients', a.agents);
+  grp('Chargeable weight (kg)', a.bands); grp('Dangerous goods', a.dgG); grp('Cargo size', a.sizeG); grp('Booking source', a.booking);
+  if(a.shippers.length) grp('Top shippers (export)', a.shippers); if(a.consignees.length) grp('Top consignees (import)', a.consignees);
+  ws.getColumn(1).width = 44; ws.getColumn(2).width = 40; [3,4,5,6].forEach(i => ws.getColumn(i).width = 14);
+  wd.addRow(['Nominated','Type','File #','MAWB','Airline','Agent','Shipper','Consignee','Origin','Destination','Pieces','Chargeable kg','DG','Booking source',
+    'Cargo ready / arrival','Departure / delivered','File closed','Wait for cargo (d)','Handling (d)','To close (d)','Total (d)','Adjusted (d)','Revenue','Profit','Status']).font = {bold:true};
+  rows.forEach(x => { const t = x.tm.t, f = d => d ? fmtDate(d) : '', n = v => v==null ? '' : v;
+    wd.addRow([fmtDate(x.date), x.p.mode==='exp'?'Export':'Import', x.p.fileNumber||'', x.p.mawb||'', x.airline||'', x.agentK, x.p.shipper||'', x.p.consignee||'', x.p.origin||'', x.p.dest||'',
+      x.pcs||'', x.chg?+x.chg.toFixed(1):'', x.dg?'DG':'', x.p.bookingSource||'', f(x.tm.ready), f(x.tm.mid), f(x.tm.closed), n(t.wait), n(t.ops), n(t.adm), n(t.total), n(t.adj),
+      x.rev?+x.rev.toFixed(2):'', x.profit?+x.profit.toFixed(2):'', x.p.status||'']); });
+  wd.columns.forEach(c => c.width = 14); wd.getColumn(6).width = 18; wd.getColumn(7).width = 26; wd.getColumn(8).width = 26;
+  const buf = await wb.xlsx.writeBuffer();
+  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  link.download = 'Shipments Report '+srTitle(range).replace(/\//g,'-').replace(/ – /,' to ')+'.xlsx'; link.click();
+}
+function srExportPDF(){
+  const {rows, range} = srCollect(), a = srAnalysis(rows);
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({unit:'pt', format:'letter'});
+  const W = doc.internal.pageSize.getWidth(); let y = 48;
+  const T = qrPdfTxt, head = {fillColor:[132,148,255]};
+  doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.text('Shipments Report', 40, y);
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(110);
+  doc.text(T('Seacoast Logistics · Air Freight · '+srTitle(range)+' · '+srFilterTxt()+' · by nomination date'), 40, y+=16);
+  doc.setTextColor(0); y += 22;
+  const L = a.leadExp.n >= a.leadImp.n ? a.leadExp : a.leadImp;
+  const kpis = [['Shipments',a.n],['Chargeable',qrKg(a.chg)],['Profit',srUSD(a.profit)],['Margin',qrPct(a.margin)],['Ready > closed',srD(L.adj.med)]];
+  const bw = (W-80)/kpis.length;
+  kpis.forEach((k,i) => { const x = 40+i*bw; doc.setFillColor(243,242,252); doc.roundedRect(x+2, y, bw-4, 46, 8, 8, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text(T(String(k[1])), x+10, y+22); doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(110); doc.text(k[0], x+10, y+37); doc.setTextColor(0); });
+  y += 66;
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('Key findings', 40, y); y += 6;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+  srInsights(a).forEach(t => { const lines = doc.splitTextToSize(T('- '+t), W-80); y += 4; doc.text(lines, 40, y+10); y += lines.length*12; });
+  y += 12;
+  doc.autoTable({startY:y, head:[['Lead time','Stage','Median','Avg','n']], body:srLeadRows(a).map(r=>[r[0], T(r[1]), srD(r[2]), srD(r[3]), r[4]]),
+    theme:'grid', styles:{fontSize:8.5, cellPadding:4}, headStyles:head, margin:{left:40,right:40}, columnStyles:{1:{cellWidth:230}},
+    didParseCell:d => { if(d.section==='body' && /adjusted/.test(String(d.row.raw[1]))) d.cell.styles.fontStyle = 'bold'; }});
+  y = doc.lastAutoTable.finalY + 14;
+  const grp = (title, g) => {
+    doc.autoTable({startY:y, head:[[title,'Shipments','Chg. kg','Revenue','Profit','Margin']], body:g.map(x=>[T(x.k),x.n,Math.round(x.chg).toLocaleString('en-US'),srUSD(x.rev),srUSD(x.profit),qrPct(x.rev?x.profit/x.rev:null)]),
+      theme:'grid', styles:{fontSize:8.5, cellPadding:4}, headStyles:head, margin:{left:40,right:40}, columnStyles:{0:{cellWidth:190}}});
+    y = doc.lastAutoTable.finalY + 14;
+  };
+  grp('Month', a.months.map(m=>Object.assign({},m,{k:srMonthLbl(m.k)}))); grp('Top lanes', a.lanes); grp('Airlines', a.airlines); grp('Agents / clients', a.agents);
+  grp('Chargeable weight (kg)', a.bands); grp('Dangerous goods', a.dgG); grp('Booking source', a.booking);
+  doc.addPage(); y = 48;
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text('Shipment detail', 40, y); y += 10;
+  doc.autoTable({startY:y, head:[['Nominated','Type','MAWB','Agent','Route','Chg. kg','Wait','Handling','To close','Profit']],
+    body:rows.map(x=>[fmtDate(x.date), x.p.mode==='exp'?'EXP':'IMP', x.p.mawb||'', T(x.agentK), T((x.p.origin||'?')+' > '+(x.p.dest||'?')), x.chg?Math.round(x.chg):'', srD(x.tm.t.wait), srD(x.tm.t.ops), srD(x.tm.t.adm), x.rev?srUSD(x.profit):'']),
+    theme:'striped', styles:{fontSize:7.5, cellPadding:3}, headStyles:head, margin:{left:40,right:40}});
+  const n = doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(140);
+    doc.text('Adjusted lead time starts at cargo readiness (export) / cargo arrival (import). Dates from the process checklist. Generated '+fmtDate(new Date())+' · page '+i+'/'+n, 40, doc.internal.pageSize.getHeight()-24); }
+  doc.save('Shipments Report '+srTitle(range).replace(/\//g,'-').replace(/ – /,' to ')+'.pdf');
+}
+window.renderShipmentsReport = renderShipmentsReport;
 
 // Usado pelas rotinas do Claude (navegador do app):
 //   await afmClaudeUpdate('176-69835091', {awbStatus:'DEP MIA 11/26 01:25 EK9942'})
