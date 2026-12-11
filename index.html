@@ -858,6 +858,7 @@ textarea.ac-filled{box-shadow:0 0 0 3px rgba(122,221,187,.45)!important;border-c
 .qr-tbl td{padding:8px;border-bottom:1px solid rgba(220,218,235,.5);white-space:nowrap;}
 .qr-tbl tbody tr{cursor:pointer;} .qr-tbl tbody tr:hover{background:rgba(255,255,255,.7);}
 .qr-dg{color:#B4232F;font-size:11px;}
+.qr-tbl tr.sr-fonly{cursor:default;color:var(--text-muted);}
 .qr-empty{padding:14px;text-align:center;color:var(--text-hint);font-size:13px;}
 .qr-foot{margin:6px 4px 24px;line-height:1.5;}
 .dx-stat.qr-link{cursor:pointer;}
@@ -1771,7 +1772,11 @@ async function loadFromCloud(){
 
   if(e1) throw e1;
 
-  processes = (procs || []).map(rowToProcess);
+  // Linhas mode='meta' não são processos (ex.: histórico da Files list usado no Shipments Report)
+  const metaRows = (procs || []).filter(r => r.mode === 'meta');
+  const fh = metaRows.find(r => r.key === 'afm_meta_files_history');
+  window.afmFilesHist = fh && fh.data ? fh.data : null;
+  processes = (procs || []).filter(r => r.mode !== 'meta').map(rowToProcess);
   window.processes = processes;
 
   const { data: comps, error: e2 } = await supa
@@ -3734,7 +3739,10 @@ window.renderQuotesReport = renderQuotesReport;
 // A process counts as a shipment if status is IN PROCESS or CLOSED and it is not a lost quote
 // (closed with no MAWB/checklist/revenue). Reference date = Nomination date (fallback: created date).
 // Lead time separates time waiting for the cargo (shipper not ready / cargo still abroad) from Seacoast handling time.
-const SR = { preset:'90d', from:'', to:'', mode:'all', agent:'all' };
+const SR = { preset:'ytd', from:'', to:'', mode:'all', agent:'all' };
+const SR_AIRLINE_CODES = {AA:'American',DL:'Delta',UA:'United',LH:'Lufthansa',LA:'LATAM',TP:'TAP',AF:'Air France',SV:'Saudia',ET:'Ethiopian',KL:'KLM',QF:'Qantas',AI:'Air India',
+  BA:'British Airways',AM:'Aeromexico',QR:'Qatar',CX:'Cathay Pacific',CV:'Cargolux',EK:'Emirates',KE:'Korean Air',NH:'ANA',CM:'Copa',TK:'Turkish',CI:'China Airlines',EY:'Etihad',
+  SQ:'Singapore',LX:'Swiss',CZ:'China Southern',MU:'China Eastern',DE:'Condor',CA:'Air China',VS:'Virgin Atlantic',AV:'Avianca',AD:'Azul',QY:'DHL (EAT)',AC:'Air Canada',IB:'Iberia',UL:'SriLankan',WY:'Oman Air',G3:'GOL'};
 const SR_AIRLINES = {'001':'American','006':'Delta','016':'United','020':'Lufthansa','045':'LATAM','047':'TAP','057':'Air France','065':'Saudia','071':'Ethiopian',
   '074':'KLM','081':'Qantas','098':'Air India','125':'British Airways','139':'Aeromexico','157':'Qatar','160':'Cathay Pacific','172':'Cargolux','176':'Emirates',
   '180':'Korean Air','205':'ANA','230':'Copa','235':'Turkish','297':'China Airlines','607':'Etihad','618':'Singapore','724':'Swiss','784':'China Southern',
@@ -3761,7 +3769,8 @@ function srIsShipment(p){
   return true;
 }
 function srAgent(p){ const a = String(p.agent||'').trim().replace(/\s+/g,' '); return a ? a.toUpperCase() : '—'; }
-function srAirline(p){ const pf = String(p.mawb||'').replace(/\D/g,'').slice(0,3); if(pf.length < 3) return null; return SR_AIRLINES[pf] ? SR_AIRLINES[pf]+' ('+pf+')' : 'Prefix '+pf; }
+function srAirline(p){ const pf = String(p.mawb||'').replace(/\D/g,'').slice(0,3); if(pf.length < 3) return null; return SR_AIRLINES[pf] || 'Prefix '+pf; }
+function srAirlineCode(c, mawb){ c = String(c||'').trim().toUpperCase(); if(c) return SR_AIRLINE_CODES[c] || c; return srAirline({mawb}); }
 function srTimes(p){
   const exp = p.mode !== 'imp';
   const nom = srChk(p,'nomination') || parseDateSafe(p.createdAt);
@@ -3781,14 +3790,63 @@ function srTimes(p){
   };
   return {nom, ready, mid, closed, t, bad};
 }
-function srRange(){ const keep = QR.preset, f = QR.from, to = QR.to; QR.preset = SR.preset; QR.from = SR.from; QR.to = SR.to; const r = qrRange(); QR.preset = keep; QR.from = f; QR.to = to; return r; }
+function srRange(){
+  if(SR.preset === 'lastyear'){ const y = new Date().getFullYear()-1; return {from:new Date(y,0,1), to:new Date(y,11,31,23,59,59)}; }
+  const keep = QR.preset, f = QR.from, to = QR.to; QR.preset = SR.preset; QR.from = SR.from; QR.to = SR.to; const r = qrRange(); QR.preset = keep; QR.from = f; QR.to = to; return r; }
+function srAppRow(p){
+  const tm = srTimes(p);
+  return Object.assign({p, src:'app', date:tm.nom, tm, agentK:srAgent(p), airline:srAirline(p), dg:p.dg==='dg',
+    rev:srMoney(p.revenue), profit:srMoney(p.profit), closed:String(p.status).toUpperCase()==='CLOSED'}, qrDims(p));
+}
+const SR_NO_TM = {t:{wait:null,ops:null,adm:null,total:null,adj:null,toMid:null}, bad:0, nom:null, ready:null, mid:null, closed:null};
+function srFilesRow(f){
+  const mode = f.t === 'I' ? 'imp' : 'exp', m = String(f.m||'');
+  const p = {id:null, files:true, mode, origin:'', dest:'', mawb: m.length >= 11 ? m.slice(0,3)+'-'+m.slice(3) : m, fileNumber:f.s||'', hawb:f.h||'',
+    status: f.c ? 'CLOSED' : 'IN PROCESS', agent:f.bt||'', shipper: mode==='exp' ? (f.cl||'') : '', consignee: mode==='imp' ? (f.cl||'') : '', dg:'', bookingSource:''};
+  const d = f.n ? new Date(f.n+'T12:00:00') : null;
+  return {p, src:'files', f, date:d, tm:SR_NO_TM, agentK:srAgent(p), airline:srAirlineCode(f.cr, m), dg:null,
+    rev:+f.rv||0, profit:+f.pr||0, closed:!!f.c, pcs:+f.pc||0, kg:+f.w||0, chg:+f.w||0, cbm:0, volWt:0, maxL:0, maxH:0, size:'—', anyDims:false};
+}
+// Junta app + Files list: Files tem o ano todo (volume, valores, airline, agente); o app tem datas do checklist, rota, DG, booking.
+function srMerged(){
+  const app = (processes||[]).filter(srIsShipment).map(srAppRow);
+  // rows: [nomination, 1=import, carrier, SCL file, MAWB digits, billed to, client, pcs, weight, closed, revenue, profit]
+  const fh = (window.afmFilesHist && Array.isArray(window.afmFilesHist.rows) ? window.afmFilesHist.rows : []).map(r => !Array.isArray(r) ? r :
+    {n:r[0]||'', t:r[1]?'I':'E', cr:r[2]||'', s:String(r[3]||''), m:String(r[4]||''), bt:r[5]||'', cl:r[6]||'', pc:r[7]||0, w:r[8]||0, c:r[9]?1:0, rv:r[10]?+r[10]:null, pr:r[11]?+r[11]:null});
+  if(!fh.length) return app;
+  const normS = v => String(v||'').toUpperCase().replace(/\s+/g,'');
+  const byScl = new Map(), byMawb = new Map();
+  app.forEach(x => { const sc = normS(x.p.fileNumber), m = String(x.p.mawb||'').replace(/\D/g,'');
+    if(sc) (byScl.get(sc) || byScl.set(sc, []).get(sc)).push(x);
+    if(m.length >= 8) (byMawb.get(m) || byMawb.set(m, []).get(m)).push(x); });
+  const used = new Set(), seenKeys = new Set(), out = [];
+  fh.forEach(f => {
+    const mode = f.t === 'I' ? 'imp' : 'exp', sc = normS(f.s), m = String(f.m||'');
+    if(sc) seenKeys.add('s:'+sc); if(m.length >= 8) seenKeys.add('m:'+m);
+    const pick = list => (list||[]).find(x => !used.has(x) && x.p.mode === mode);
+    let x = pick(byScl.get(sc));
+    if(!x && m.length >= 8){ const c = (byMawb.get(m)||[]).filter(y => !used.has(y) && y.p.mode === mode); if(c.length) x = c[0]; }
+    if(x){
+      used.add(x);
+      out.push(Object.assign({}, x, {src:'both', f,
+        date: srChk(x.p,'nomination') || (f.n ? new Date(f.n+'T12:00:00') : x.date),
+        rev: f.rv != null ? +f.rv : x.rev, profit: f.pr != null ? +f.pr : x.profit,
+        closed: x.closed || !!f.c, airline: x.airline || srAirlineCode(f.cr, m),
+        chg: x.chg || +f.w || 0, kg: x.kg || +f.w || 0, pcs: x.pcs || +f.pc || 0}));
+    } else out.push(srFilesRow(f));
+  });
+  // Só no app: embarques que ainda não entraram na Files (recentes). Duplicatas do app (mesma MAWB/File já usada) saem.
+  app.forEach(x => {
+    if(used.has(x)) return;
+    const sc = normS(x.p.fileNumber), m = String(x.p.mawb||'').replace(/\D/g,'');
+    if((sc && seenKeys.has('s:'+sc)) || (m.length >= 8 && seenKeys.has('m:'+m))) return;
+    out.push(x);
+  });
+  return out;
+}
 function srCollect(){
   const r = srRange();
-  const rows = (processes||[]).filter(srIsShipment).map(p => {
-    const tm = srTimes(p);
-    return Object.assign({p, date:tm.nom, tm, agentK:srAgent(p), airline:srAirline(p), dg:p.dg==='dg',
-      rev:srMoney(p.revenue), profit:srMoney(p.profit), closed:String(p.status).toUpperCase()==='CLOSED'}, qrDims(p));
-  }).filter(x => x.date && x.date >= r.from && x.date <= r.to)
+  const rows = srMerged().filter(x => x.date && x.date >= r.from && x.date <= r.to)
     .filter(x => SR.mode === 'all' || x.p.mode === SR.mode)
     .filter(x => SR.agent === 'all' || x.agentK === SR.agent);
   rows.sort((a,b) => b.date - a.date);
@@ -3808,7 +3866,7 @@ function srGroup(rows, keyFn, order){
   return arr;
 }
 function srLead(rows, mode){
-  const list = rows.filter(x => (x.p.mode === 'imp' ? 'imp' : 'exp') === mode);
+  const list = rows.filter(x => x.src !== 'files' && (x.p.mode === 'imp' ? 'imp' : 'exp') === mode);
   const st = k => ({med:srMed(list.map(x=>x.tm.t[k])), avg:srAvg(list.map(x=>x.tm.t[k])), n:list.filter(x=>x.tm.t[k]!=null).length});
   const res = {n:list.length, wait:st('wait'), ops:st('ops'), adm:st('adm'), total:st('total'), adj:st('adj'), toMid:st('toMid'), bad:list.reduce((s,x)=>s+x.tm.bad,0)};
   // share of total time spent waiting for the cargo (only shipments with both)
@@ -3824,7 +3882,7 @@ function srAnalysis(rows){
   const a = {n:rows.length, closed:rows.filter(x=>x.closed).length, open:rows.filter(x=>!x.closed).length,
     exp:rows.filter(x=>x.p.mode!=='imp').length, imp:rows.filter(x=>x.p.mode==='imp').length,
     chg:tot('chg'), kg:tot('kg'), rev:tot('rev'), profit:tot('profit'), withMoney:rows.filter(x=>x.rev).length,
-    dg:rows.filter(x=>x.dg).length};
+    dg:rows.filter(x=>x.dg).length, appN:rows.filter(x=>x.src!=='files').length, filesOnly:rows.filter(x=>x.src==='files').length};
   a.margin = a.rev ? a.profit/a.rev : null;
   a.profitKg = a.chg ? rows.filter(x=>x.chg&&x.rev).reduce((s,x)=>s+x.profit,0) / rows.filter(x=>x.chg&&x.rev).reduce((s,x)=>s+x.chg,0) : null;
   a.leadExp = srLead(rows,'exp'); a.leadImp = srLead(rows,'imp');
@@ -3834,11 +3892,14 @@ function srAnalysis(rows){
   a.lanes = srGroup(rows.filter(x => x.p.origin || x.p.dest), x => (x.p.origin||'?').toUpperCase()+' → '+(x.p.dest||'?').toUpperCase()).slice(0,10);
   a.airlines = srGroup(rows.filter(x=>x.airline), x => x.airline).slice(0,10);
   a.agents = srGroup(rows, x => x.agentK).slice(0,10);
-  a.shippers = srGroup(rows.filter(x=>x.p.mode!=='imp' && x.p.shipper), x => String(x.p.shipper).trim().toUpperCase()).slice(0,8);
-  a.consignees = srGroup(rows.filter(x=>x.p.mode==='imp' && x.p.consignee), x => String(x.p.consignee).trim().toUpperCase()).slice(0,8);
+  a.laneN = rows.filter(x => x.p.origin || x.p.dest).length;
+  const cust = x => String(x.f && x.f.cl ? x.f.cl : (x.p.mode==='imp' ? x.p.consignee : x.p.shipper) || '').trim().toUpperCase() || null;
+  a.shippers = srGroup(rows.filter(x=>x.p.mode!=='imp'), cust).slice(0,8);
+  a.consignees = srGroup(rows.filter(x=>x.p.mode==='imp'), cust).slice(0,8);
   a.bands = srGroup(rows.filter(x=>x.chg), x => qrBand(x.chg), QR_WEIGHT_BANDS.map(b=>b.k));
-  a.dgG = srGroup(rows, x => x.dg ? (String(x.p.dgType||'pax').toLowerCase()==='cao' ? 'DG CAO' : 'DG PAX') : 'Non-DG', ['Non-DG','DG PAX','DG CAO']);
-  a.booking = srGroup(rows, x => x.p.bookingSource || 'Airline Direct');
+  const appRows = rows.filter(x => x.src !== 'files');
+  a.dgG = srGroup(appRows, x => x.dg ? (String(x.p.dgType||'pax').toLowerCase()==='cao' ? 'DG CAO' : 'DG PAX') : 'Non-DG', ['Non-DG','DG PAX','DG CAO']);
+  a.booking = srGroup(appRows, x => x.p.bookingSource || 'Airline Direct');
   a.sizeG = srGroup(rows.filter(x=>x.anyDims), x => x.size, ['Standard','Large','Oversize']);
   a.slow = rows.filter(x => x.tm.t.ops != null).sort((x,y) => y.tm.t.ops - x.tm.t.ops).slice(0,8);
   a.longWait = rows.filter(x => x.tm.t.wait >= 7).sort((x,y) => y.tm.t.wait - x.tm.t.wait).slice(0,8);
@@ -3849,7 +3910,7 @@ function srInsights(a){
   const out = [];
   if(!a.n) return ['No shipments in the selected period.'];
   out.push(`${a.n} shipment${a.n===1?'':'s'} nominated in the period (${a.exp} export, ${a.imp} import); ${a.closed} closed, ${a.open} still in process.`);
-  if(a.chg) out.push(`${qrKg(a.chg)} chargeable moved; median shipment ${qrKg(a.medChg)}.`);
+  if(a.chg) out.push(`${qrKg(a.chg)} moved; median shipment ${qrKg(a.medChg)}.`);
   if(a.rev) out.push(`Revenue ${srUSD(a.rev)}, profit ${srUSD(a.profit)} (${qrPct(a.margin)} margin` + (a.profitKg ? `, ${'$'+a.profitKg.toFixed(2)}/kg chargeable` : '') + `).` + (a.withMoney < a.n ? ` ${a.n-a.withMoney} shipment(s) without revenue yet.` : ''));
   const le = a.leadExp, li = a.leadImp;
   if(le.n && le.total.n) out.push(`Export: median ${srD(le.total.med)} from nomination to file closed, but ${srD(le.wait.med)} of that is waiting for the cargo to be ready. Counted from cargo readiness, the median is ${srD(le.adj.med)} (avg ${srD(le.adj.avg)}).`);
@@ -3858,7 +3919,8 @@ function srInsights(a){
   if(le.longWait) out.push(`${le.longWait} export shipment${le.longWait===1?'':'s'} waited 7+ days for the cargo to be ready after nomination` + (le.waitShare ? ` — waiting for cargo is ${qrPct(le.waitShare)} of total export time.` : '.'));
   const lane = a.lanes[0]; if(lane && lane.n > 1) out.push(`Top lane: ${lane.k} (${lane.n} shipments, ${qrKg(lane.chg)}).`);
   const al = a.airlines[0]; if(al) out.push(`Main airline: ${al.k} with ${al.n} shipments (${qrPct(al.n/a.n)}).`);
-  if(a.dg) out.push(`${a.dg} DG shipment${a.dg===1?'':'s'} (${qrPct(a.dg/a.n)} of the mix).`);
+  if(a.dg && a.appN) out.push(`${a.dg} DG shipment${a.dg===1?'':'s'} (${qrPct(a.dg/a.appN)} of the shipments with app data).`);
+  if(a.filesOnly) out.push(`${a.filesOnly} of the ${a.n} shipments come only from the Files list (before the app, Apr 2026): they count in volume, money, airlines and agents, but have no lead time, route or DG data.`);
   if(a.months.length >= 2){ const best = [...a.months].sort((x,y)=>y.n-x.n)[0]; out.push(`Busiest month: ${srMonthLbl(best.k)} with ${best.n} shipments.`); }
   return out;
 }
@@ -3891,7 +3953,7 @@ function srLeadCard(a){
       ${L.bad?`<div class="sr-warn">${L.bad} date(s) out of order were ignored — worth checking the checklist.</div>`:''}
     </div>`;
   };
-  return `<section class="dx-card qr-card"><div class="dx-card-h"><h2>Lead time</h2><small>nomination → closed, with cargo readiness taken out</small></div>
+  return `<section class="dx-card qr-card"><div class="dx-card-h"><h2>Lead time</h2><small>nomination → closed, with cargo readiness taken out · app checklist dates</small></div>
     <div class="sr-lead">${col(a.leadExp,'exp')}${col(a.leadImp,'imp')}</div></section>`;
 }
 function srMonthsCard(a){
@@ -3907,7 +3969,7 @@ function srMonthsCard(a){
 function srTbl(list, extra){
   if(!list.length) return '<div class="qr-empty">None</div>';
   return `<div class="qr-tbl-wrap"><table class="qr-tbl"><thead><tr><th>Nominated</th><th>Type</th><th>MAWB</th><th>Agent</th><th>Route</th><th>Chg. wt</th><th>Wait cargo</th><th>Handling</th><th>To close</th><th>Status</th></tr></thead><tbody>
-    ${list.map(x => `<tr onclick="editProcess('${x.p.id}')"><td>${fmtDate(x.date)}</td><td><span class="dx-mode ${x.p.mode}">${x.p.mode==='exp'?'EXP':'IMP'}</span></td>
+    ${list.map(x => `<tr${x.p.id?` onclick="editProcess('${x.p.id}')"`:' class="sr-fonly"'}><td>${fmtDate(x.date)}</td><td><span class="dx-mode ${x.p.mode}">${x.p.mode==='exp'?'EXP':'IMP'}</span></td>
       <td>${escapeHtml(x.p.mawb||'—')}</td><td>${escapeHtml(x.agentK)}</td><td>${escapeHtml((x.p.origin||'?')+' → '+(x.p.dest||'?'))}</td><td>${qrKg(x.chg)}</td>
       <td>${srD(x.tm.t.wait)}</td><td>${srD(x.tm.t.ops)}</td><td>${srD(x.tm.t.adm)}</td><td>${escapeHtml(x.p.status||'')}</td></tr>`).join('')}
     </tbody></table></div>`;
@@ -3916,13 +3978,14 @@ function renderShipmentsReport(){
   const root = $('sr-root'); if(!root) return;
   const {rows, range} = srCollect();
   const a = srAnalysis(rows);
-  const allAgents = [...new Set((processes||[]).filter(srIsShipment).map(srAgent))].sort((x,y)=>x.localeCompare(y));
-  const presets = [['month','This month'],['lastmonth','Last month'],['30d','30 days'],['90d','90 days'],['ytd','Year to date'],['all','All'],['custom','Custom']];
+  const allAgents = [...new Set(srMerged().map(x => x.agentK))].sort((x,y)=>x.localeCompare(y));
+  const presets = [['month','This month'],['lastmonth','Last month'],['90d','90 days'],['ytd','Year to date'],['lastyear','Last year'],['all','All'],['custom','Custom']];
   const fmtR = d => d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const fhInfo = window.afmFilesHist ? `Files list ${window.afmFilesHist.asOf||''} + app` : 'app only (Files list not loaded)';
   const L = a.leadExp.n >= a.leadImp.n ? a.leadExp : a.leadImp;
   root.innerHTML = `
   <header class="dx-head"><div><div class="dx-hello">Shipments Report</div>
-    <div class="dx-date">${SR.preset==='all'?'All time':fmtR(range.from)+' – '+fmtR(range.to)} · by nomination date</div></div>
+    <div class="dx-date">${SR.preset==='all'?'All time':fmtR(range.from)+' – '+fmtR(range.to)} · by nomination date · ${escapeHtml(fhInfo)}</div></div>
     <div class="qr-actions"><button class="btn" onclick="srExportPDF()">↓ PDF</button><button class="btn" onclick="srExportExcel()">↓ Excel</button></div></header>
   <div class="qr-filters">
     <div class="qr-chips">${presets.map(([k,l])=>`<button class="qr-chip${SR.preset===k?' on':''}" onclick="srSet('preset','${k}')">${l}</button>`).join('')}</div>
@@ -3932,7 +3995,7 @@ function renderShipmentsReport(){
   </div>
   <div class="dx-stats qr-stats sr-stats">
     <div class="dx-stat"><span class="dx-stat-ico g1">✈︎</span><div><b>${a.n}</b><small>Shipments · ${a.exp} exp / ${a.imp} imp</small></div></div>
-    <div class="dx-stat"><span class="dx-stat-ico g2">⚖︎</span><div><b>${qrKg(a.chg)}</b><small>Chargeable weight</small></div></div>
+    <div class="dx-stat"><span class="dx-stat-ico g2">⚖︎</span><div><b>${qrKg(a.chg)}</b><small>Weight moved</small></div></div>
     <div class="dx-stat"><span class="dx-stat-ico g4">$</span><div><b>${srUSD(a.profit)}</b><small>Profit · ${qrPct(a.margin)} of ${srUSD(a.rev)}</small></div></div>
     <div class="dx-stat"><span class="dx-stat-ico g3">⏱</span><div><b>${srD(L.adj.med)}</b><small>Median ready → closed · ${srD(L.total.med)} from nomination</small></div></div>
   </div>
@@ -3941,21 +4004,21 @@ function renderShipmentsReport(){
   ${srLeadCard(a)}
   ${srMonthsCard(a)}
   <div class="qr-grid">
-    ${srBars('Top lanes', a.lanes, 'shipments · chg. weight')}
+    ${srBars('Top lanes', a.lanes, a.laneN < a.n ? `app data · ${a.laneN} of ${a.n} shipments` : 'shipments · weight')}
     ${srBars('Airlines', a.airlines, 'by MAWB prefix')}
     ${srBars('Agents / clients', a.agents, 'shipments · profit', null, g => srUSD(g.profit))}
     ${srBars('Profit by lane', [...a.lanes].sort((x,y)=>y.profit-x.profit), 'profit · margin', g => g.profit, g => srUSD(g.profit)+' · '+qrPct(g.rev?g.profit/g.rev:null))}
-    ${srBars('Chargeable weight (kg)', a.bands, a.medChg?`median ${qrKg(a.medChg)}`:'', null, g => qrKg(g.chg))}
-    ${srBars('Dangerous goods', a.dgG)}
-    ${srBars('Cargo size', a.sizeG, 'by largest piece')}
-    ${srBars('Booking source', a.booking)}
+    ${srBars('Weight (kg)', a.bands, a.medChg?`median ${qrKg(a.medChg)}`:'', null, g => qrKg(g.chg))}
+    ${srBars('Dangerous goods', a.dgG, a.appN < a.n ? `app data · ${a.appN} shipments` : '')}
+    ${srBars('Cargo size', a.sizeG, 'by largest piece · app data')}
+    ${srBars('Booking source', a.booking, a.appN < a.n ? 'app data' : '')}
     ${a.shippers.length ? srBars('Top shippers (export)', a.shippers) : ''}
     ${a.consignees.length ? srBars('Top consignees (import)', a.consignees) : ''}
   </div>
   <section class="dx-card qr-card"><div class="dx-card-h"><h2>⏳ Longest waits for cargo</h2><small>7+ days between nomination and cargo ready / arrival — not Seacoast time</small></div>${srTbl(a.longWait)}</section>
   <section class="dx-card qr-card"><div class="dx-card-h"><h2>🐢 Slowest handling</h2><small>cargo ready → departure (export) · arrival → delivered (import)</small></div>${srTbl(a.slow)}</section>
   <section class="dx-card qr-card"><div class="dx-card-h"><h2>All shipments</h2><small>${a.n}</small></div>${srTbl(rows)}</section>
-  <div class="dx-foot qr-foot">Shipments = processes In process or Closed, excluding quotes that never shipped. Dates come from the checklist. Export stages: Nomination → Cargo Readiness → Departure Date → File Closed. Import: Nomination → Cargo Arrival → Cargo Delivery Confirmation → File Closed. "Adjusted" lead time starts when the cargo is ready (export) or arrives (import), so time the shipper or origin takes doesn't count against Seacoast. Cargo ready before nomination counts as ready on the nomination date. Profit and revenue as filled in each process.</div>`;
+  <div class="dx-foot qr-foot">Shipments = Dai's rows in the Files list (2025 + 2026 tabs), matched to the app by SCL file / MAWB, plus app shipments not in the Files list yet (In process or Closed, excluding quotes that never shipped and duplicates). Revenue and profit from the Files list when filled, otherwise from the app. Weight = chargeable from the app, or the Files list weight for shipments before the app. Lead times, routes, DG, size and booking source come from the app checklist. Export stages: Nomination → Cargo Readiness → Departure Date → File Closed. Import: Nomination → Cargo Arrival → Cargo Delivery Confirmation → File Closed. "Adjusted" lead time starts when the cargo is ready (export) or arrives (import), so time the shipper or origin takes doesn't count against Seacoast. Cargo ready before nomination counts as ready on the nomination date. Profit and revenue as filled in each process.</div>`;
 }
 function srSet(k, v){ SR[k] = v; renderShipmentsReport(); }
 function srTitle(range){ return SR.preset==='all' ? 'All time' : fmtDate(range.from)+' – '+fmtDate(range.to); }
@@ -3987,11 +4050,11 @@ async function srExportExcel(){
   if(a.shippers.length) grp('Top shippers (export)', a.shippers); if(a.consignees.length) grp('Top consignees (import)', a.consignees);
   ws.getColumn(1).width = 44; ws.getColumn(2).width = 40; [3,4,5,6].forEach(i => ws.getColumn(i).width = 14);
   wd.addRow(['Nominated','Type','File #','MAWB','Airline','Agent','Shipper','Consignee','Origin','Destination','Pieces','Chargeable kg','DG','Booking source',
-    'Cargo ready / arrival','Departure / delivered','File closed','Wait for cargo (d)','Handling (d)','To close (d)','Total (d)','Adjusted (d)','Revenue','Profit','Status']).font = {bold:true};
+    'Cargo ready / arrival','Departure / delivered','File closed','Wait for cargo (d)','Handling (d)','To close (d)','Total (d)','Adjusted (d)','Revenue','Profit','Status','Source']).font = {bold:true};
   rows.forEach(x => { const t = x.tm.t, f = d => d ? fmtDate(d) : '', n = v => v==null ? '' : v;
     wd.addRow([fmtDate(x.date), x.p.mode==='exp'?'Export':'Import', x.p.fileNumber||'', x.p.mawb||'', x.airline||'', x.agentK, x.p.shipper||'', x.p.consignee||'', x.p.origin||'', x.p.dest||'',
       x.pcs||'', x.chg?+x.chg.toFixed(1):'', x.dg?'DG':'', x.p.bookingSource||'', f(x.tm.ready), f(x.tm.mid), f(x.tm.closed), n(t.wait), n(t.ops), n(t.adm), n(t.total), n(t.adj),
-      x.rev?+x.rev.toFixed(2):'', x.profit?+x.profit.toFixed(2):'', x.p.status||'']); });
+      x.rev?+x.rev.toFixed(2):'', x.profit?+x.profit.toFixed(2):'', x.p.status||'', x.src==='both'?'App + Files':x.src==='files'?'Files list':'App']); });
   wd.columns.forEach(c => c.width = 14); wd.getColumn(6).width = 18; wd.getColumn(7).width = 26; wd.getColumn(8).width = 26;
   const buf = await wb.xlsx.writeBuffer();
   const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
@@ -4038,6 +4101,21 @@ function srExportPDF(){
   doc.save('Shipments Report '+srTitle(range).replace(/\//g,'-').replace(/ – /,' to ')+'.pdf');
 }
 window.renderShipmentsReport = renderShipmentsReport;
+// Grava o histórico da Files list (só linhas da Dai) numa linha oculta (mode='meta'). Usado pelo Claude na rotina files list.
+//   await afmSetFilesHistory(rows, {asOf:'12/11/2026', src:'Files.xlsx'})
+async function afmSetFilesHistory(rows, meta){
+  if(!supa) throw new Error('Supabase not ready');
+  meta = meta || {};
+  const data = {rows, asOf: meta.asOf || fmtDate(new Date()), src: meta.src || '', updatedAt: new Date().toISOString()};
+  const key = 'afm_meta_files_history';
+  const ex = await supa.from('processes').select('id').eq('key', key).maybeSingle();
+  const row = {key, mode:'meta', status:'META', data, saved_at: new Date().toISOString()};
+  const res = ex.data ? await supa.from('processes').update(row).eq('key', key) : await supa.from('processes').insert(row);
+  if(res.error) throw res.error;
+  window.afmFilesHist = data;
+  return {ok:true, rows: rows.length};
+}
+window.afmSetFilesHistory = afmSetFilesHistory;
 
 // Usado pelas rotinas do Claude (navegador do app):
 //   await afmClaudeUpdate('176-69835091', {awbStatus:'DEP MIA 11/26 01:25 EK9942'})
