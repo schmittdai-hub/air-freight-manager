@@ -3770,7 +3770,7 @@ function srIsShipment(p){
 }
 function srAgent(p){ const a = String(p.agent||'').trim().replace(/\s+/g,' '); return a ? a.toUpperCase() : '—'; }
 function srAirline(p){ const pf = String(p.mawb||'').replace(/\D/g,'').slice(0,3); if(pf.length < 3) return null; return SR_AIRLINES[pf] || 'Prefix '+pf; }
-function srAirlineCode(c, mawb){ c = String(c||'').trim().toUpperCase(); if(c) return SR_AIRLINE_CODES[c] || c; return srAirline({mawb}); }
+function srAirlineCode(c, mawb){ c = String(c||'').trim().toUpperCase(); if(c && c.length <= 3) return SR_AIRLINE_CODES[c] || c; return srAirline({mawb}); }
 function srTimes(p){
   const exp = p.mode !== 'imp';
   const nom = srChk(p,'nomination') || parseDateSafe(p.createdAt);
@@ -3812,7 +3812,15 @@ function srMerged(){
   const app = (processes||[]).filter(srIsShipment).map(srAppRow);
   // rows: [nomination, 1=import, carrier, SCL file, MAWB digits, billed to, client, pcs, weight, closed, revenue, profit]
   const fh = (window.afmFilesHist && Array.isArray(window.afmFilesHist.rows) ? window.afmFilesHist.rows : []).map(r => !Array.isArray(r) ? r :
-    {n:r[0]||'', t:r[1]?'I':'E', cr:r[2]||'', s:String(r[3]||''), m:String(r[4]||''), bt:r[5]||'', cl:r[6]||'', pc:r[7]||0, w:r[8]||0, c:r[9]?1:0, rv:r[10]?+r[10]:null, pr:r[11]?+r[11]:null});
+    {n:r[0]||'', t:r[1]?'I':'E', cr:r[2]||'', s:String(r[3]||''), m:String(r[4]||''), bt:r[5]||'', cl:r[6]||'', pc:r[7]||0, w:r[8]||0, c:r[9]?1:0, rv:r[10]?+r[10]:null, pr:r[11]?+r[11]:null})
+    .filter(f => String(f.m).length >= 8 || f.rv)          // linhas vazias da Files (sem MAWB e sem valor) não contam
+    .reduce((acc, f) => {                                   // HAWBs consolidados na mesma MAWB = 1 embarque (como no app)
+      const k = String(f.m).length >= 8 ? f.t+'|'+f.m : null, prev = k && acc.idx[k];
+      if(prev){ prev.pc += +f.pc||0; prev.w += +f.w||0; if(f.rv != null) prev.rv = (prev.rv||0) + f.rv; if(f.pr != null) prev.pr = (prev.pr||0) + f.pr;
+        prev.c = prev.c && f.c ? 1 : 0; prev.hb = (prev.hb||1) + 1; if(!prev.s && f.s) prev.s = f.s; }
+      else { const g = Object.assign({}, f, {pc:+f.pc||0, w:+f.w||0}); acc.list.push(g); if(k) acc.idx[k] = g; }
+      return acc;
+    }, {list:[], idx:{}}).list;
   if(!fh.length) return app;
   const normS = v => String(v||'').toUpperCase().replace(/\s+/g,'');
   const byScl = new Map(), byMawb = new Map();
@@ -3824,7 +3832,7 @@ function srMerged(){
     const mode = f.t === 'I' ? 'imp' : 'exp', sc = normS(f.s), m = String(f.m||'');
     if(sc) seenKeys.add('s:'+sc); if(m.length >= 8) seenKeys.add('m:'+m);
     const pick = list => (list||[]).find(x => !used.has(x) && x.p.mode === mode);
-    let x = pick(byScl.get(sc));
+    let x = pick(byScl.get(sc)) || pick(byScl.get(sc.replace(/-0\d.*$/,''))) || pick(byScl.get(sc.replace(/-0\d.*$/,'')+'-01'));
     if(!x && m.length >= 8){ const c = (byMawb.get(m)||[]).filter(y => !used.has(y) && y.p.mode === mode); if(c.length) x = c[0]; }
     if(x){
       used.add(x);
